@@ -599,3 +599,10 @@ img { -webkit-user-drag: none; }
   .slot { width: 40px; height: 40px; }
   .perk { font-size: 13px; padding: 3px 10px; min-height: 0; }
 }
+
+/* ---------- Eleven heads: two rows of cards ---------- */
+#title .chars { display: grid; grid-template-columns: repeat(6, auto); justify-content: center; gap: 6px 6px; }
+#title .char.head { width: min(48px, 12.6vw); height: min(56px, 14.6vw); padding-bottom: 8px; }
+#title .char .pips { bottom: 2px; }
+#title .char .pips i { width: 5px; }
+@media (max-height: 620px) { #title .char.head { height: min(50px, 13vw); } }

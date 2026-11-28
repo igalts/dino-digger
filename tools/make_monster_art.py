@@ -1,10 +1,11 @@
-"""Art for מפלצת הראשים (game/dragon): five monster worlds.
+"""Art for מפלצת הראשים (game/dragon): ten monster worlds.
 
   hbg-N     the ground seen from above, 360x640, repeats top to bottom as it scrolls
   hworld-N  the world's banner (side view), 360x200, for the world list and the world screen
   htitle-bg the title background (360x780), and icons/icon.svg
 
-Worlds: 1 lava caves, 2 haunted swamp, 3 dragon graveyard, 4 crystal abyss, 5 storm citadel.
+Worlds: 1 lava caves, 2 haunted swamp, 3 dragon graveyard, 4 crystal abyss, 5 storm citadel,
+        6 rock canyon, 7 blade forest, 8 volcano, 9 laser towers, 10 dark energy abyss.
 Run:  py -I tools/make_monster_art.py
 """
 import math
@@ -312,6 +313,208 @@ def ban_storm():
     return banner(grad("sky5", [(0, "#080A14"), (1, "#2A3450")]), '<rect width="360" height="200" fill="url(#sky5)"/>' + clouds + bolt + rain + rock + tower + small)
 
 
+# ---------------------------------------------------------------- 6. rock canyon
+def bg_earth():
+    rnd = random.Random(601)
+    xs = rv(70, 26, ph=2.0)
+    layers = "".join(f'<ellipse cx="{rnd.uniform(0, 360):.0f}" cy="{rnd.uniform(0, BH):.0f}" rx="{rnd.uniform(50, 110):.0f}" ry="{rnd.uniform(16, 34):.0f}" '
+                     f'fill="{rnd.choice(["#4A3424", "#3E2C1E", "#54402C"])}" opacity=".8"/>' for _ in range(20))
+    canyon = river(xs, [("#1A120C", 70, ""), ("#2A1E14", 52, ""), ("#3A2A1C", 24, ' stroke-dasharray="14 10"')])
+    items = []
+    for x, y, r in scatter(602, 14, (14, 30), avoid=lambda x, y, r: abs(x - xs(y)) < r + 40):
+        pts = blob(x, y, r, 7, random.Random(int(x * 5 + y)), 0.28)
+        def d(o, pts=pts, x=x, y=y, r=r):
+            sh = [(px, py + o) for px, py in pts]
+            hi = [(x + (px - x) * .6 - r * .12, y + o + (py - y) * .6 - r * .18) for px, py in pts]
+            return (f'<ellipse cx="{x + r * .3:.0f}" cy="{y + o + r * .4:.0f}" rx="{r:.0f}" ry="{r * .7:.0f}" fill="#120C08" opacity=".5"/>'
+                    + poly(sh, "#6A4A2E", sw=2) + poly(hi, "#8A6440", stroke="none"))
+        items.append((y, r * 1.3, d))
+    for x, y, r in scatter(603, 8, (5, 8), avoid=lambda x, y, r: abs(x - xs(y)) < r + 40):
+        def d(o, x=x, y=y, r=r):
+            return (f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * 2.4:.0f}" fill="#FFB84A" opacity=".12"/>'
+                    + poly([(x - r * .6, y + o + r * .4), (x, y + o - r * 1.3), (x + r * .6, y + o + r * .4)], "#FFB84A", sw=1.5))
+        items.append((y, r * 2.4, d))
+    cracks = "".join(f'<path d="M{rnd.uniform(0, 360):.0f} {rnd.uniform(20, BH - 40):.0f} l14 8 l-4 14 l12 10" fill="none" stroke="#1A120C" stroke-width="2" opacity=".7"/>' for _ in range(14))
+    return svg(BW, BH, f'<rect width="{BW}" height="{BH}" fill="#463020"/>' + layers + cracks + canyon + wrapped(items))
+
+
+# ---------------------------------------------------------------- 7. blade forest
+def bg_leaf():
+    rnd = random.Random(701)
+    floor = "".join(f'<ellipse cx="{rnd.uniform(0, 360):.0f}" cy="{rnd.uniform(0, BH):.0f}" rx="{rnd.uniform(20, 50):.0f}" ry="{rnd.uniform(10, 22):.0f}" '
+                    f'fill="#1E3412" opacity=".7"/>' for _ in range(24))
+    items = []
+    for x, y, r in scatter(702, 9, (34, 54), margin=10):
+        rr = random.Random(int(x * 3 + y))
+        cols = rr.choice([("#1E4A14", "#2E6A1E"), ("#24501A", "#3A7A26"), ("#183E10", "#2A5E1A")])
+        def d(o, x=x, y=y, r=r, cols=cols, rr=random.Random(int(x + y * 7))):
+            out = f'<circle cx="{x + r * .25:.0f}" cy="{y + o + r * .3:.0f}" r="{r:.0f}" fill="#060C04" opacity=".55"/>'
+            out += f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r:.0f}" fill="{cols[0]}" stroke="#060C04" stroke-width="2.5"/>'
+            for k in range(7):
+                a = k / 7 * math.tau + rr.uniform(-.2, .2)
+                L = r * rr.uniform(.6, .95)
+                ex, ey = x + math.cos(a) * L, y + o + math.sin(a) * L
+                nx, ny = -math.sin(a) * L * .22, math.cos(a) * L * .22
+                mx, my = x + math.cos(a) * L * .5, y + o + math.sin(a) * L * .5
+                out += (f'<path d="M{x:.0f} {y + o:.0f} Q{mx + nx:.0f} {my + ny:.0f} {ex:.0f} {ey:.0f} Q{mx - nx:.0f} {my - ny:.0f} {x:.0f} {y + o:.0f} Z" '
+                        f'fill="{cols[1]}" stroke="#0A1606" stroke-width="1.2"/>')
+            return out + f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * .16:.0f}" fill="#4A3A1E"/>'
+        items.append((y, r * 1.3, d))
+    for x, y, r in scatter(703, 16, (3, 5)):
+        def d(o, x=x, y=y, r=r):
+            return (f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * 3:.0f}" fill="#E8FF9A" opacity=".1"/>'
+                    f'<path d="M{x:.0f} {y + o - r * 1.6:.0f} Q{x + r:.0f} {y + o:.0f} {x:.0f} {y + o + r * 1.6:.0f} Q{x - r:.0f} {y + o:.0f} {x:.0f} {y + o - r * 1.6:.0f} Z" fill="#C8F06A"/>')
+        items.append((y, r * 3, d))
+    return svg(BW, BH, f'<rect width="{BW}" height="{BH}" fill="#14240E"/>' + floor + wrapped(items))
+
+
+# ---------------------------------------------------------------- 8. volcano
+def bg_magma():
+    rnd = random.Random(801)
+    hexes = ""
+    for row in range(0, 22):
+        for col in range(0, 9):
+            x = col * 44 + (22 if row % 2 else 0) - 10
+            y = row * 32
+            if y > BH + 10:
+                continue
+            pts = [(x + math.cos(i / 6 * math.tau + .52) * 25, y + math.sin(i / 6 * math.tau + .52) * 25) for i in range(6)]
+            shade = random.Random((row % 20) * 31 + col).choice(["#221C20", "#2A2228", "#1C171A", "#262024"])
+            hexes += poly(pts, shade, stroke="#0C080A", sw=2)
+    # rows are 32px apart, so row 20 sits exactly one picture lower than row 0 and the tile repeats seamlessly
+    pools = []
+    for x, y, r in scatter(802, 6, (16, 26), margin=20):
+        pts = blob(x, y, r, 9, random.Random(int(x + y)), 0.2)
+        def d(o, pts=pts, x=x, y=y, r=r):
+            sh = [(px, py + o) for px, py in pts]
+            inner = [(x + (px - x) * .6, y + o + (py - y) * .6) for px, py in pts]
+            return (f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * 2:.0f}" fill="url(#mg)"/>'
+                    + poly(sh, "#FF5A1A", sw=2.5) + poly(inner, "#FFB03A", stroke="none")
+                    + f'<circle cx="{x - r * .2:.0f}" cy="{y + o - r * .15:.0f}" r="{r * .18:.0f}" fill="#FFF0A0"/>')
+        pools.append((y, r * 2, d))
+    veins = "".join(f'<path d="M{rnd.uniform(0, 360):.0f} {rnd.uniform(20, BH - 40):.0f} l{rnd.uniform(-20, 20):.0f} 12 l{rnd.uniform(-14, 14):.0f} 14 l{rnd.uniform(-18, 18):.0f} 10" '
+                    f'fill="none" stroke="#FF6A1A" stroke-width="2" opacity=".75"/>' for _ in range(18))
+    return svg(BW, BH, f'<rect width="{BW}" height="{BH}" fill="#1C171A"/>' + hexes + veins + wrapped(pools), glow("mg", "#FF5A1A"))
+
+
+# ---------------------------------------------------------------- 9. laser towers
+def bg_laser():
+    rnd = random.Random(901)
+    plates = ""
+    for row in range(0, 8):
+        for col in range(0, 4):
+            x, y = col * 92 - 4, row * 80
+            plates += f'<rect x="{x + 3}" y="{y + 3}" width="86" height="74" rx="6" fill="{rnd.choice(["#1A1C26", "#1E2030", "#181A24"])}" stroke="#0A0B12" stroke-width="2"/>'
+            for cx, cy in ((x + 10, y + 10), (x + 82, y + 10), (x + 10, y + 70), (x + 82, y + 70)):
+                plates += f'<circle cx="{cx}" cy="{cy}" r="2" fill="#3A3E52"/>'
+    lines = ""
+    for _ in range(9):
+        x = rnd.choice([42, 134, 226, 318]) + rnd.choice([-24, 0, 24])
+        y0 = rnd.uniform(0, BH - 200)
+        x2 = x + rnd.choice([-46, 46])
+        d = f"M{x} {y0:.0f} L{x} {y0 + 70:.0f} L{x2} {y0 + 116:.0f} L{x2} {y0 + 190:.0f}"
+        lines += f'<path d="{d}" fill="none" stroke="#FF2E6A" stroke-width="6" opacity=".18"/><path d="{d}" fill="none" stroke="#FF5A8A" stroke-width="1.8" opacity=".85"/>'
+        lines += f'<circle cx="{x2}" cy="{y0 + 190:.0f}" r="3.5" fill="#FFC0D0"/>'
+    items = []
+    for x, y, r in scatter(902, 5, (24, 30), margin=40):
+        def d(o, x=x, y=y, r=r):
+            pts = [(x + math.cos(i / 8 * math.tau + .39) * r, y + o + math.sin(i / 8 * math.tau + .39) * r) for i in range(8)]
+            return (f'<circle cx="{x + 6:.0f}" cy="{y + o + 8:.0f}" r="{r:.0f}" fill="#05060A" opacity=".6"/>' + poly(pts, "#3A3E52", sw=2.5)
+                    + f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * .55:.0f}" fill="#22252F" stroke="#0A0B12" stroke-width="2"/>'
+                    + f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * .9:.0f}" fill="#FF2E6A" opacity=".12"/>'
+                    + f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * .22:.0f}" fill="#FF5A8A"/>')
+        items.append((y, r * 1.2, d))
+    return svg(BW, BH, f'<rect width="{BW}" height="{BH}" fill="#101118"/>' + plates + lines + wrapped(items))
+
+
+# ---------------------------------------------------------------- 10. dark energy abyss
+def bg_void():
+    rnd = random.Random(1001)
+    specks = "".join(f'<circle cx="{rnd.uniform(0, 360):.0f}" cy="{rnd.uniform(2, BH - 2):.0f}" r="{rnd.uniform(.5, 1.6):.1f}" fill="#E8A8FF" opacity="{rnd.uniform(.2, .8):.2f}"/>' for _ in range(80))
+    xs = rv(80, 30, ph=.4)
+    rift = river(xs, [("url(#vg)", 80, ' opacity=".5"'), ("#05010A", 26, ""), ("#8A2AE0", 6, ' opacity=".8"'), ("#F0C8FF", 1.5, "")])
+    items = []
+    for x, y, r in scatter(1002, 9, (16, 34), avoid=lambda x, y, r: abs(x - xs(y)) < r + 30):
+        rr = random.Random(int(x * 11 + y))
+        pts = blob(x, y, r, 6, rr, 0.3)
+        def d(o, pts=pts, x=x, y=y, r=r):
+            sh = [(px, py + o) for px, py in pts]
+            return (f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * 1.6:.0f}" fill="url(#vg)" opacity=".35"/>'
+                    + poly(sh, "#1A0A2A", stroke="#C040FF", sw=1.6) + poly([(x + (px - x) * .5, y + o + (py - y) * .5) for px, py in pts], "#2A0E44", stroke="none"))
+        items.append((y, r * 1.6, d))
+    return svg(BW, BH, f'<rect width="{BW}" height="{BH}" fill="#07040E"/>' + specks + rift + wrapped(items), glow("vg", "#A040FF"))
+
+
+# ---------------------------------------------------------------- banners 6-10
+def ban_earth():
+    rnd = random.Random(6)
+    cliffs = (poly([(0, 200), (0, 40), (40, 30), (70, 60), (96, 54), (110, 200)], "#6A4A2E", sw=2.5)
+              + poly([(250, 200), (262, 70), (290, 50), (320, 64), (360, 40), (360, 200)], "#5A3E26", sw=2.5))
+    strata = "".join(f'<path d="M{a} {y} L{b} {y + 4}" stroke="#3A2614" stroke-width="2"/>' for a, b, y in ((0, 100, 80), (0, 104, 120), (0, 108, 160), (262, 360, 100), (258, 360, 140), (256, 360, 176)))
+    arch = '<path d="M110 200 L110 120 Q180 50 250 120 L250 200 L226 200 L226 128 Q180 84 134 128 L134 200 Z" fill="#4A3220" stroke="#0A0614" stroke-width="2.5"/>'
+    boulders = "".join(poly(blob(x, y, r, 7, rnd, .25), "#8A6440", sw=2) for x, y, r in ((160, 182, 18), (200, 188, 12), (40, 190, 14), (320, 186, 16)))
+    floaters = "".join(poly(blob(x, y, r, 6, rnd, .3), "#7A5634", sw=2) for x, y, r in ((150, 40, 10), (210, 60, 8), (290, 26, 7)))
+    sun = '<circle cx="180" cy="40" r="40" fill="#FFB84A" opacity=".15"/><circle cx="180" cy="40" r="22" fill="#FFD08A" opacity=".8"/>'
+    return banner(grad("sky6", [(0, "#2A1A10"), (.6, "#6A3A1E"), (1, "#A8642E")]), '<rect width="360" height="200" fill="url(#sky6)"/>' + sun + floaters + cliffs + strata + arch + boulders)
+
+
+def ban_leaf():
+    rnd = random.Random(7)
+    trunks = ""
+    for x, w in ((30, 22), (120, 16), (230, 24), (320, 18)):
+        trunks += f'<rect x="{x - w / 2}" y="20" width="{w}" height="180" fill="#2A1E12" stroke="#0A0614" stroke-width="2"/>'
+    crowns = ""
+    for x, y, r in ((30, 30, 60), (120, 10, 50), (230, 30, 64), (320, 14, 54), (180, -10, 60)):
+        for k in range(9):
+            a = k / 9 * math.tau
+            ex, ey = x + math.cos(a) * r, y + math.sin(a) * r * .6
+            crowns += (f'<path d="M{x} {y} Q{x + math.cos(a + .3) * r * .6:.0f} {y + math.sin(a + .3) * r * .4:.0f} {ex:.0f} {ey:.0f} '
+                       f'Q{x + math.cos(a - .3) * r * .6:.0f} {y + math.sin(a - .3) * r * .4:.0f} {x} {y} Z" fill="{rnd.choice(["#3A7A26", "#2E6A1E", "#4A8A2E"])}" stroke="#0A1606" stroke-width="1.5"/>')
+    falling = "".join(f'<path d="M{x:.0f} {y:.0f} q4 6 0 12 q-4 -6 0 -12 Z" fill="#C8F06A" transform="rotate({rnd.uniform(0, 180):.0f} {x:.0f} {y + 6:.0f})"/>'
+                      for x, y in ((rnd.uniform(0, 360), rnd.uniform(60, 180)) for _ in range(18)))
+    ground = '<path d="M0 200 L0 180 Q90 170 180 182 T360 176 L360 200 Z" fill="#14240E"/>'
+    rays = '<path d="M150 0 L110 200 L170 200 Z M260 0 L240 200 L280 200 Z" fill="#E8FF9A" opacity=".08"/>'
+    return banner(grad("sky7", [(0, "#0A1A08"), (1, "#20401A")]), '<rect width="360" height="200" fill="url(#sky7)"/>' + rays + trunks + crowns + falling + ground)
+
+
+def ban_magma():
+    rnd = random.Random(8)
+    volcano = poly([(40, 200), (140, 70), (220, 70), (330, 200)], "#2A2226", sw=2.5)
+    lava = ('<path d="M150 72 Q160 120 140 200 L170 200 Q176 130 170 72 Z" fill="#FF6A1A"/>'
+            '<path d="M196 72 Q210 130 240 200 L262 200 Q226 120 212 72 Z" fill="#FF8A2A"/>'
+            '<ellipse cx="180" cy="70" rx="42" ry="9" fill="#FFD23F" stroke="#0A0614" stroke-width="2"/>')
+    plume = "".join(f'<circle cx="{180 + rnd.uniform(-30, 30):.0f}" cy="{rnd.uniform(-10, 50):.0f}" r="{rnd.uniform(14, 28):.0f}" fill="#3A3036" opacity=".85"/>' for _ in range(10))
+    bombs = "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="#FFB03A"/><circle cx="{x:.0f}" cy="{y:.0f}" r="{r * 2.5:.1f}" fill="#FF6A1A" opacity=".25"/>'
+                    for x, y, r in ((rnd.uniform(90, 270), rnd.uniform(10, 60), rnd.uniform(2, 4)) for _ in range(12)))
+    ground = '<path d="M0 200 L0 184 Q90 176 180 188 T360 180 L360 200 Z" fill="#FF5A1A"/>'
+    return banner(grad("sky8", [(0, "#1A0808"), (.6, "#4A1410"), (1, "#8A2A10")]), '<rect width="360" height="200" fill="url(#sky8)"/>' + plume + bombs + volcano + lava + ground)
+
+
+def ban_laser():
+    towers = ""
+    for x, w, h in ((40, 34, 130), (120, 28, 160), (230, 40, 150), (310, 30, 120)):
+        towers += poly([(x - w / 2, 200), (x - w / 2, 200 - h), (x, 200 - h - 20), (x + w / 2, 200 - h), (x + w / 2, 200)], "#2A2E3E", sw=2.5)
+        towers += f'<rect x="{x - 4}" y="{200 - h + 10}" width="8" height="{h - 30}" fill="#1A1C26"/>'
+        towers += f'<circle cx="{x}" cy="{200 - h - 8}" r="5" fill="#FF5A8A" stroke="#0A0614" stroke-width="2"/>'
+    beams = ""
+    for (x1, y1), (x2, y2) in (((40, 62), (230, 42)), ((120, 22), (310, 72)), ((230, 42), (360, 10))):
+        beams += f'<path d="M{x1} {y1} L{x2} {y2}" stroke="#FF2E6A" stroke-width="7" opacity=".25"/><path d="M{x1} {y1} L{x2} {y2}" stroke="#FFC0D0" stroke-width="2"/>'
+    grid = "".join(f'<path d="M0 {y} L360 {y}" stroke="#FF2E6A" stroke-width="1" opacity=".12"/>' for y in range(150, 200, 10))
+    return banner(grad("sky9", [(0, "#08080E"), (1, "#22101C")]), '<rect width="360" height="200" fill="url(#sky9)"/>' + grid + towers + beams)
+
+
+def ban_void():
+    rnd = random.Random(10)
+    specks = "".join(f'<circle cx="{rnd.uniform(0, 360):.0f}" cy="{rnd.uniform(0, 200):.0f}" r="{rnd.uniform(.5, 1.6):.1f}" fill="#E8A8FF"/>' for _ in range(60))
+    portal = ('<ellipse cx="180" cy="96" rx="96" ry="70" fill="url(#vgl)"/>'
+              '<ellipse cx="180" cy="96" rx="56" ry="44" fill="#05010A" stroke="#C040FF" stroke-width="4"/>'
+              '<ellipse cx="180" cy="96" rx="40" ry="30" fill="none" stroke="#E8A8FF" stroke-width="1.5" stroke-dasharray="6 6"/>')
+    shards = "".join(poly([(x - w, y + h * .3), (x, y - h), (x + w, y + h * .3), (x, y + h * .6)], "#2A0A44", stroke="#C040FF", sw=1.5)
+                     for x, y, w, h in ((60, 60, 8, 22), (300, 50, 10, 26), (90, 150, 6, 16), (280, 150, 7, 18), (180, 20, 5, 12)))
+    ground = '<path d="M0 200 L0 182 Q90 172 180 184 T360 178 L360 200 Z" fill="#0E061A"/>'
+    return banner(grad("sky10", [(0, "#05020A"), (1, "#1E0A30")]) + glow("vgl", "#A040FF"), '<rect width="360" height="200" fill="url(#sky10)"/>' + specks + portal + shards + ground)
+
+
 # ---------------------------------------------------------------- title background and icon
 def title_bg():
     rnd = random.Random(9)
@@ -352,17 +555,17 @@ def main():
     for name in os.listdir(OUT):
         if name.startswith("hmap-"):
             os.remove(os.path.join(OUT, name))
-    for i, fn in enumerate((bg_lava, bg_swamp, bg_bones, bg_crystal, bg_storm), 1):
+    for i, fn in enumerate((bg_lava, bg_swamp, bg_bones, bg_crystal, bg_storm, bg_earth, bg_leaf, bg_magma, bg_laser, bg_void), 1):
         with open(os.path.join(OUT, f"hbg-{i}.svg"), "w", encoding="utf8") as f:
             f.write(fn())
-    for i, fn in enumerate((ban_lava, ban_swamp, ban_bones, ban_crystal, ban_storm), 1):
+    for i, fn in enumerate((ban_lava, ban_swamp, ban_bones, ban_crystal, ban_storm, ban_earth, ban_leaf, ban_magma, ban_laser, ban_void), 1):
         with open(os.path.join(OUT, f"hworld-{i}.svg"), "w", encoding="utf8") as f:
             f.write(fn())
     with open(os.path.join(OUT, "htitle-bg.svg"), "w", encoding="utf8") as f:
         f.write(title_bg())
     with open(os.path.join(ICONS, "icon.svg"), "w", encoding="utf8") as f:
         f.write(icon())
-    print("wrote hbg-1..5, hworld-1..5, htitle-bg, icon.svg")
+    print("wrote hbg-1..10, hworld-1..10, htitle-bg, icon.svg")
 
 
 if __name__ == "__main__":

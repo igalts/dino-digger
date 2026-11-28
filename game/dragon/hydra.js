@@ -30,8 +30,18 @@ window.DinoHydra = (core) => {
               lv: ['גל רוח', 'גל רחב', 'גל חזק', 'סופה'] },
     star:   { name: 'ראש הכוכבים', c: '#9B7BFF', dark: '#3A2290', glow: '#F0C8FF', perk: 'כוכבים שמחפשים אויבים',
               lv: ['כוכב מחפש', 'כוכבים מהירים', 'שני כוכבים', 'מטר כוכבים'] },
+    earth:  { name: 'ראש האדמה',  c: '#B07A3E', dark: '#5A3A18', glow: '#FFD08A', perk: 'מטח סלעים מטווח קרוב',
+              lv: ['4 סלעים', '5 סלעים', '6 סלעים כבדים', '7 סלעים כבדים'] },
+    leaf:   { name: 'ראש העלים',  c: '#A8E04A', dark: '#3E6A12', glow: '#E8FF9A', perk: 'עלי תער שחוזרים כמו בומרנג',
+              lv: ['עלה תער', 'עלה חד יותר', 'שני עלים', 'שלושה עלים'] },
+    magma:  { name: 'ראש המגמה',  c: '#FF8A1A', dark: '#7A2A00', glow: '#FFE07A', perk: 'פצצות לבה שמתפוצצות',
+              lv: ['פצצת לבה', 'פיצוץ גדול יותר', 'פצצות חזקות', 'שתי פצצות'] },
+    laser:  { name: 'ראש הלייזר', c: '#FF2E6A', dark: '#7A0A2A', glow: '#FFC0D0', perk: 'לייזר שעובר דרך כל האויבים',
+              lv: ['קרן לייזר', 'לייזר עבה', 'שני לייזרים', 'שלושה לייזרים'] },
+    void:   { name: 'ראש האנרגיה', c: '#C040FF', dark: '#4A0A7A', glow: '#E8A8FF', perk: 'כדור אנרגיה אפלה שבולע יריות',
+              lv: ['כדור אנרגיה', 'כדור גדול', 'כדור חזק', 'כדור ענק'] },
   };
-  const HEAD_ORDER = ['fire', 'ice', 'poison', 'bolt', 'wind', 'star'];
+  const HEAD_ORDER = ['fire', 'ice', 'poison', 'bolt', 'wind', 'star', 'earth', 'leaf', 'magma', 'laser', 'void'];
   Object.keys(HEADS).forEach((id) => { HEADS[id].id = id; });
   const LEVEL_PRICE = [0, 0, 40, 100, 200]; // coins to buy level 2, 3, 4
   const MAX_SHOP_LV = 4;
@@ -59,6 +69,16 @@ window.DinoHydra = (core) => {
       levels: [L(56), L(60), L(62), L(64), L(14)] },
     { name: 'מצודת הסערה', unlock: 'star', bg: 'hbg-5', motes: ['#BFD3FF', '#FFF6B0'], streaks: true,
       levels: [L(58), L(62), L(64), L(66), L(14)] },
+    { name: 'קניון הסלעים', unlock: 'earth', bg: 'hbg-6', motes: ['#D9B27A', '#FFE0A8'],
+      levels: [L(58), L(62), L(64), L(66), L(14)] },
+    { name: 'יער הלהבים', unlock: 'leaf', bg: 'hbg-7', motes: ['#B8F05A', '#E8FF9A'],
+      levels: [L(60), L(62), L(64), L(68), L(14)] },
+    { name: 'הר הגעש', unlock: 'magma', bg: 'hbg-8', motes: ['#FF6A1A', '#FFD23F'], moteUp: true,
+      levels: [L(60), L(64), L(66), L(68), L(14)] },
+    { name: 'מגדלי הלייזר', unlock: 'laser', bg: 'hbg-9', motes: ['#FF2E6A', '#FFC0D0'],
+      levels: [L(62), L(64), L(68), L(70), L(14)] },
+    { name: 'תהום האנרגיה', unlock: 'void', bg: 'hbg-10', motes: ['#C040FF', '#E8A8FF'], moteUp: true,
+      levels: [L(62), L(66), L(68), L(72), L(14)] },
   ];
   WORLDS.forEach((wd) => { wd.levels[wd.levels.length - 1].bossFight = true; });
   const BOSSES = [
@@ -67,6 +87,11 @@ window.DinoHydra = (core) => {
     { name: 'דרקון העצמות',  hp: 900, attacks: ['ring', 'fan', 'spiral', 'aimed'], rage: ['double', 'ring', 'rain', 'cross', 'aimed'] },
     { name: 'דרקון הקריסטל', hp: 1050, attacks: ['ring', 'summon', 'fan', 'charge', 'aimed'], rage: ['cross', 'ring', 'double', 'charge', 'rain'] },
     { name: 'דרקון הסערה',   hp: 1200, attacks: ['spiral', 'fan', 'summon', 'ring', 'charge', 'aimed'], rage: ['double', 'rain', 'cross', 'charge', 'summon', 'ring'] },
+    { name: 'דרקון האדמה',   hp: 1350, attacks: ['charge', 'fan', 'summon', 'aimed', 'ring'], rage: ['rain', 'charge', 'double', 'fan', 'cross'] },
+    { name: 'דרקון עלי התער', hp: 1500, attacks: ['spiral', 'fan', 'aimed', 'summon', 'ring'], rage: ['spiral', 'cross', 'double', 'rain', 'summon'] },
+    { name: 'דרקון המגמה',   hp: 1550, attacks: ['rain', 'fan', 'charge', 'aimed', 'summon'], rage: ['rain', 'double', 'charge', 'cross', 'ring'] },
+    { name: 'דרקון הלייזר',  hp: 1650, attacks: ['cross', 'aimed', 'spiral', 'fan', 'summon'], rage: ['double', 'cross', 'spiral', 'charge', 'rain', 'aimed'] },
+    { name: 'דרקון האנרגיה האפלה', hp: 1850, attacks: ['ring', 'spiral', 'summon', 'cross', 'charge', 'aimed'], rage: ['double', 'ring', 'spiral', 'rain', 'cross', 'charge', 'summon'] },
   ];
   // Enemy dragons are bright and warm against the dark ground, each world in its own colours.
   const DRAGONS = [
@@ -75,7 +100,14 @@ window.DinoHydra = (core) => {
     { c: '#5AA8FF', dark: '#1A4FA8', belly: '#E0EEFF', wing: '#9AD0FF', horn: '#FFFFFF' },
     { c: '#FF8A2A', dark: '#A84400', belly: '#FFE6C8', wing: '#FFC24A', horn: '#FFFFFF' },
     { c: '#FF3D5A', dark: '#9E0A24', belly: '#FFE0E6', wing: '#FFB03D', horn: '#FFE95C' },
+    { c: '#3AE0C8', dark: '#0E7A6A', belly: '#E0FFF8', wing: '#7AF0FF', horn: '#FFFFFF' },
+    { c: '#FF7A3A', dark: '#A83A0A', belly: '#FFE6D0', wing: '#FFB03A', horn: '#FFFFFF' },
+    { c: '#5AE8FF', dark: '#0A6A9E', belly: '#E0FAFF', wing: '#B0F0FF', horn: '#FFFFFF' },
+    { c: '#B8FF3A', dark: '#4A8A00', belly: '#F0FFD0', wing: '#E8FF7A', horn: '#FFFFFF' },
+    { c: '#FFD23A', dark: '#A87A00', belly: '#FFF6D0', wing: '#FF9A3A', horn: '#FFFFFF' },
   ];
+  // How hard a world is: one step per world up to world 5, then gentler steps (so world 10 isn't twice world 5).
+  const dw = (w) => (w <= 4 ? w : 4 + (w - 4) * 0.45);
   const KILL_PCT = 80, HP_CHAL = 70; // challenges: beat 80% of the dragons; finish with 70% health or more
 
   // ---------- Level scripts: the same waves every time you play a level ----------
@@ -120,7 +152,7 @@ window.DinoHydra = (core) => {
   // The enemies of one wave: what they are, how they move, when they show up.
   function formation(ev, w) {
     const rnd = mulberry(ev.seed || 1);
-    const sp = 1 + w * 0.09; // enemies get a little quicker world by world
+    const sp = 1 + dw(w) * 0.09; // enemies get a little quicker world by world
     const out = [];
     const A = (o) => out.push({ kind: 'small', coins: 1, delay: 0, ...o });
     const B = (o) => out.push({ kind: 'spit', coins: 2, delay: 0, ...o });
@@ -155,7 +187,7 @@ window.DinoHydra = (core) => {
         const n = w >= 2 ? 3 : 2;
         for (let i = 0; i < n; i++) {
           B({ mv: 'hover', x0: n === 2 ? 110 + i * 140 : 70 + i * 110, y0: -36, stop: 100 + (i % 2) * 55, tin: 1.5, hold: 5.5, v: 95,
-            amp: 18, delay: i * 0.4, every: 2.5 - w * 0.12 });
+            amp: 18, delay: i * 0.4, every: 2.5 - dw(w) * 0.12 });
         }
         break;
       }
@@ -191,13 +223,13 @@ window.DinoHydra = (core) => {
         break;
       case 'caster':
         // a magic dragon that stops and shoots rings of shots
-        B({ mv: 'hover', caster: true, x0: clamp(ev.x, 90, 270), y0: -50, stop: 120, tin: 1.6, hold: 7, v: 80, amp: 50, every: 3.0 - w * 0.1, coins: 4 });
+        B({ mv: 'hover', caster: true, x0: clamp(ev.x, 90, 270), y0: -50, stop: 120, tin: 1.6, hold: 7, v: 80, amp: 50, every: 3.0 - dw(w) * 0.1, coins: 4 });
         break;
       case 'bomber':
-        B({ mv: 'hover', bomber: true, x0: 70 + rnd() * 220, y0: -50, stop: 90 + rnd() * 50, tin: 1.8, hold: 6, v: 80, amp: 60, every: 1.9 - w * 0.05, coins: 4 });
+        B({ mv: 'hover', bomber: true, x0: 70 + rnd() * 220, y0: -50, stop: 90 + rnd() * 50, tin: 1.8, hold: 6, v: 80, amp: 60, every: 1.9 - dw(w) * 0.05, coins: 4 });
         break;
       case 'tank':
-        B({ mv: 'hover', tank: true, x0: clamp(ev.x, 110, 250), y0: -60, stop: 150, tin: 2.4, hold: 9, v: 70, amp: 40, every: 1.7 - w * 0.06, coins: 6 });
+        B({ mv: 'hover', tank: true, x0: clamp(ev.x, 110, 250), y0: -60, stop: 150, tin: 2.4, hold: 9, v: 70, amp: 40, every: 1.7 - dw(w) * 0.06, coins: 6 });
         break;
       default: break;
     }
@@ -364,7 +396,7 @@ window.DinoHydra = (core) => {
 
   // ---------- Enemies ----------
   const FOES = { small: { r: 15, hp: 2 }, spit: { r: 18, hp: 6 } };
-  const hpK = () => (G.w === 0 ? 0.75 : 1 + G.w * 0.5);
+  const hpK = () => (G.w === 0 ? 0.75 : 1 + dw(G.w) * 0.5);
   const EASY = () => (G.w === 0 ? 0.8 : 1); // world 1: slower shots, less damage
   function spawnWave(ev) {
     if (ev.type === 'boss') { bossEnters(); return; }
@@ -437,7 +469,7 @@ window.DinoHydra = (core) => {
   }
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   function enemyShoot(e) {
-    const P = G.P, a = Math.atan2(P.y - e.y, P.x - e.x), s = (120 + G.w * 10) * G.help * EASY();
+    const P = G.P, a = Math.atan2(P.y - e.y, P.x - e.x), s = (120 + dw(G.w) * 10) * G.help * EASY();
     if (e.caster) { const off = Math.random() * TAU; for (let i = 0; i < 10; i++) bullet(e.x, e.y + 10, off + i * TAU / 10, s * 0.7); e.spat = 0.5; sfx.tone(700, 0.25, 'sine', 0.04, 0, 300); return; }
     if (e.tank || e.bomber) { const n = e.tank && G.w >= 3 ? 5 : 3; for (let i = 0; i < n; i++) bullet(e.x, e.y + e.r * 0.5, a + (i - (n - 1) / 2) * 0.24, s); }
     else bullet(e.x, e.y + e.r * 0.4, a, s);
@@ -531,11 +563,11 @@ window.DinoHydra = (core) => {
       const list = B.phase === 2 ? BOSSES[G.w].rage : BOSSES[G.w].attacks;
       B.act = { type: list[B.atk % list.length], t: 0, n: 0 };
       B.atk++;
-      B.atkT = (2.5 - G.w * 0.12) / G.help;
+      B.atkT = (2.5 - dw(G.w) * 0.12) / G.help;
     }
   }
   function runAttack(B, dt) {
-    const a = B.act, P = G.P, s = (115 + G.w * 9) * G.help * EASY() * (B.phase === 2 ? 1.1 : 1);
+    const a = B.act, P = G.P, s = (115 + dw(G.w) * 9) * G.help * EASY() * (B.phase === 2 ? 1.1 : 1);
     a.t += dt;
     const aim = Math.atan2(P.y - B.y, P.x - B.x);
     if (a.type === 'fan') {
@@ -653,8 +685,83 @@ window.DinoHydra = (core) => {
         P.cool[id] += Math.max(0.35, 0.55 - lv * 0.04);
         const cnt = lv >= 5 ? 3 : lv >= 3 ? 2 : 1, sp = lv >= 2 ? 380 : 320;
         for (let i = 0; i < cnt; i++) S(h.x, h.y, h.a * 0.8 + (i - (cnt - 1) / 2) * 0.5, sp, { dmg: 1.5, home: true, life: 2.4, spin: 0, r: 6, trail: [] });
+      } else if (id === 'earth') {
+        // a short-range spray of heavy rocks
+        P.cool[id] += Math.max(0.5, 0.72 - lv * 0.05);
+        const n = 3 + Math.min(lv, 5), sprd = 0.62;
+        for (let i = 0; i < n; i++) S(h.x, h.y, h.a * 0.3 + (i / (n - 1) - 0.5) * sprd + rand(-0.04, 0.04), rand(400, 460), { dmg: lv >= 3 ? 1.3 : 1.1, r: 5, ttl: 0.56, rot: rand(0, TAU) });
+        sfx.tone(110, 0.1, 'square', 0.025, 0, 70);
+      } else if (id === 'leaf') {
+        // razor leaves fly out in a curve and come back, cutting everything on the way
+        P.cool[id] += 0.75;
+        const cnt = lv >= 4 ? 3 : lv >= 3 ? 2 : 1;
+        for (let i = 0; i < cnt; i++) {
+          const side = (G.leafSide = -(G.leafSide || 1));
+          G.shots.push({ id, leaf: true, pierce: true, hit: new Set(), ox: h.x, oy: h.y, x: h.x, y: h.y, a: h.a * 0.4 + (i - (cnt - 1) / 2) * 0.35, side,
+            R: 230 + lv * 20, dur: 1.2, t: 0, dmg: 1.3 + lv * 0.35, r: 9, vx: 0, vy: 0 });
+        }
+        sfx.tone(900, 0.12, 'triangle', 0.02, 0, 500);
+      } else if (id === 'magma') {
+        // lava bombs that burst where they land (or on the first enemy they touch)
+        P.cool[id] += Math.max(0.6, 0.92 - lv * 0.06);
+        const cnt = lv >= 4 ? 2 : 1;
+        for (let i = 0; i < cnt; i++) S(h.x, h.y, h.a * 0.3 + (cnt > 1 ? (i - 0.5) * 0.4 : 0), 390, { bomb: true, fuse: 0.9, blast: 32 + lv * 7, dmg: 3 + lv * 1.2, r: 7, rot: 0 });
+        sfx.tone(90, 0.16, 'sawtooth', 0.02, 0, 160);
+      } else if (id === 'laser') {
+        // an instant laser that goes through everything in its line
+        P.cool[id] += Math.max(0.36, 0.55 - lv * 0.04);
+        const angs = lv >= 4 ? [0, -0.16, 0.16] : lv >= 3 ? [-0.1, 0.1] : [0];
+        for (const a of angs) laser(h, h.a * 0.25 + a, lv);
+        sfx.tone(1800, 0.09, 'sawtooth', 0.018, 0, 900);
+      } else if (id === 'void') {
+        // a slow orb of dark energy: it hurts everything inside it and swallows enemy shots
+        P.cool[id] += Math.max(1.1, 1.7 - lv * 0.12);
+        S(h.x, h.y, h.a * 0.2, 135, { orb: true, pierce: true, eat: true, dps: 4 + lv * 2, r: 11 + lv * 2.2, spin: 0 });
+        sfx.tone(70, 0.4, 'sine', 0.05, 0, 140);
       }
     });
+  }
+  function laser(h, a, lv) {
+    const wdt = 2.5 + lv * 0.8, dmg = 1.5 + lv * 0.55;
+    const dx = Math.sin(a), dy = -Math.cos(a), L = 800;
+    const inLine = (p, rr) => { const px = p.x - h.x, py = p.y - h.y; return px * dx + py * dy > 0 && Math.abs(px * dy - py * dx) < rr + wdt / 2; };
+    for (const e of G.enemies) if (!e.dead && e.t >= 0 && e.y > -10 && inLine(e, e.r)) { hurt(e, dmg); e.flash = 0.06; }
+    if (bossHittable() && inLine(G.boss, G.boss.r * 0.8)) hurtBoss(dmg * 1.2);
+    G.fx.push({ type: 'laser', x0: h.x, y0: h.y, x1: h.x + dx * L, y1: h.y + dy * L, w: wdt, t: 0.16, max: 0.16 });
+  }
+  // A razor leaf's path: out and back in a loop.
+  function leafMove(s) {
+    const u = s.t / s.dur, out = Math.sin(Math.PI * u), dx = Math.sin(s.a), dy = -Math.cos(s.a);
+    const f = out * s.R, sd = Math.sin(2 * Math.PI * u) * s.R * 0.32 * s.side;
+    s.x = s.ox + dx * f - dy * sd; s.y = s.oy + dy * f + dx * sd;
+    if (u >= 1) s.dead = true;
+  }
+  // Shots that go through enemies: leaves (one cut per enemy) and the energy orb (hurts all the time).
+  function pierceHit(s, dt) {
+    const r = s.r;
+    s.bcd = (s.bcd || 0) - dt;
+    for (const e of G.enemies) {
+      if (e.dead || e.t < 0) continue;
+      if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (e.r + r) ** 2) {
+        if (s.dps) { hurt(e, s.dps * dt, true); if (Math.random() < dt * 8) e.flash = 0.04; }
+        else if (!s.hit.has(e)) { s.hit.add(e); hurt(e, s.dmg); sparkHit(s); }
+      }
+    }
+    const B = G.boss;
+    if (bossHittable() && Math.abs(s.x - B.x) < B.r + r && Math.abs(s.y - B.y) < B.r * 0.85 + r) {
+      if (s.dps) hurtBoss(s.dps * dt);
+      else if (s.bcd <= 0) { s.bcd = 0.3; hurtBoss(s.dmg); sparkHit(s); }
+    }
+    if (s.eat) for (const b of G.bullets) if (!b.dead && dist(b, s) < r + 5) { b.dead = true; puff(b.x, b.y); }
+  }
+  function blowBomb(s) {
+    s.dead = true;
+    const R = s.blast;
+    for (const e of G.enemies) if (!e.dead && e.t >= 0 && dist(e, s) < R + e.r * 0.5) hurt(e, s.dmg);
+    if (bossHittable() && dist(G.boss, s) < R + G.boss.r * 0.7) hurtBoss(s.dmg);
+    G.fx.push({ type: 'blast', x: s.x, y: s.y, r: R, t: 0.35, max: 0.35 });
+    for (let i = 0; i < 12; i++) G.particles.push({ x: s.x, y: s.y, vx: rand(-140, 140), vy: rand(-140, 80), life: 0.45, max: 0.45, color: i % 2 ? '#FFD27A' : '#FF5A1A', size: rand(2, 4), drag: true, glow: true });
+    sfx.tone(120, 0.18, 'sawtooth', 0.03, 0, 60);
   }
   // Ice: a beam straight up from the ice head. It hits the first enemy in its way (from level 3 it goes through all of them).
   function iceBeam(h, lv, dt) {
@@ -722,19 +829,26 @@ window.DinoHydra = (core) => {
         }
         if (s.life <= 0) s.dead = true;
       }
-      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.leaf) { leafMove(s); if (s.dead) continue; } else { s.x += s.vx * dt; s.y += s.vy * dt; }
+      if (s.rot != null) s.rot += dt * 10;
+      if (s.orb) s.spin += dt * 4;
       if (s.glob) { s.fuse -= dt; s.vx *= Math.pow(0.4, dt); s.vy *= Math.pow(0.4, dt); if (s.fuse <= 0) { popGlob(s); continue; } }
-      if (s.y < -20 || s.y > VH + 20 || s.x < -20 || s.x > VW + 20) { s.dead = true; continue; }
+      if (s.bomb) { s.fuse -= dt; s.vx *= Math.pow(0.6, dt); s.vy *= Math.pow(0.6, dt); if (s.fuse <= 0) { blowBomb(s); continue; } }
+      if (s.ttl != null && (s.ttl -= dt) <= 0) { s.dead = true; continue; }
+      if (s.y < -40 || s.y > VH + 20 || s.x < -40 || s.x > VW + 40) { s.dead = true; continue; }
+      if (s.pierce) { pierceHit(s, dt); continue; }
       const r = s.r || 5;
       const B = G.boss;
       if (bossHittable() && Math.abs(s.x - B.x) < B.r + r && Math.abs(s.y - B.y) < B.r * 0.85 + r) {
         if (s.glob) { popGlob(s); continue; }
+        if (s.bomb) { blowBomb(s); continue; }
         s.dead = true; hurtBoss(s.dmg); sparkHit(s); continue;
       }
       for (const e of G.enemies) {
         if (e.dead || e.t < 0) continue;
         if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (e.r + r) ** 2) {
           if (s.glob) { popGlob(s); break; }
+          if (s.bomb) { blowBomb(s); break; }
           s.dead = true;
           hurt(e, s.dmg);
           sparkHit(s);
@@ -771,7 +885,7 @@ window.DinoHydra = (core) => {
     if (!best && bossHittable()) best = G.boss;
     return best;
   }
-  const SPARK = { fire: ['#FFF1A0', '#FF8A1C'], star: ['#FFFFFF', '#C9A8FF'] };
+  const SPARK = { fire: ['#FFF1A0', '#FF8A1C'], star: ['#FFFFFF', '#C9A8FF'], earth: ['#FFD08A', '#8A5A2A'], leaf: ['#E8FF9A', '#7BC22A'] };
   function sparkHit(s) {
     const cols = SPARK[s.id] || ['#FFFFFF'];
     for (let i = 0; i < 4; i++) G.particles.push({ x: s.x, y: s.y, vx: rand(-90, 90), vy: rand(-70, 40), life: 0.25, max: 0.25, color: cols[i % 2], size: rand(1.5, 3), glow: true });
@@ -813,14 +927,14 @@ window.DinoHydra = (core) => {
     if (!G.ending) {
       G.rockT -= dt * ts;
       if (G.rockT <= 0) {
-        G.rockT = (G.bossFight ? 11 : 7.5) - G.w * 0.5 + rand(0, 3);
+        G.rockT = (G.bossFight ? 11 : 7.5) - dw(G.w) * 0.5 + rand(0, 3);
         G.rockWarn.push({ x: rand(40, VW - 50), t: 1.4, max: 1.4 });
         sfx.tone(880, 0.08, 'square', 0.025); sfx.tone(880, 0.08, 'square', 0.025, 0.16);
       }
     }
     for (const wn of G.rockWarn) {
       wn.t -= dt * ts;
-      if (wn.t <= 0) { wn.dead = true; G.rocks.push({ x: wn.x, y: -40, vx: 0, vy: 210 + G.w * 12, r: 22, rot: 0, spin: 3 * (Math.random() < 0.5 ? -1 : 1), t: 0 }); sfx.tone(160, 0.5, 'sawtooth', 0.04, 0, 60); }
+      if (wn.t <= 0) { wn.dead = true; G.rocks.push({ x: wn.x, y: -40, vx: 0, vy: 210 + dw(G.w) * 12, r: 22, rot: 0, spin: 3 * (Math.random() < 0.5 ? -1 : 1), t: 0 }); sfx.tone(160, 0.5, 'sawtooth', 0.04, 0, 60); }
     }
     G.rockWarn = G.rockWarn.filter((wn) => !wn.dead);
     const P = G.P;
@@ -1293,6 +1407,43 @@ window.DinoHydra = (core) => {
       // a feathered head with long plumes swept back
       for (const sd of [-1, 0, 1]) { c.beginPath(); c.moveTo(sd * 3, 2); c.quadraticCurveTo(sd * 7, 8, sd * 4 + Math.sin(t * 6 + sd) * 1.5, 14); c.quadraticCurveTo(sd * 2, 8, -sd * 0.5, 3); c.closePath(); fs(sd ? '#E6FFFA' : H.dark); }
       c.beginPath(); c.moveTo(0, -12 - jaw); c.quadraticCurveTo(6, -7, 5, 1); c.quadraticCurveTo(0, 5, -5, 1); c.quadraticCurveTo(-6, -7, 0, -12 - jaw); c.closePath(); fs(H.c);
+    } else if (id === 'earth') {
+      // a blocky stone head with rock horns and moss
+      for (const sd of [-1, 1]) { path(c, [[sd * 4, 1], [sd * 9, 4], [sd * 8, 9], [sd * 5, 5]]); fs('#7A5A3A'); }
+      path(c, [[0, -13 - jaw], [5, -9], [7, -2], [6, 5], [0, 7], [-6, 5], [-7, -2], [-5, -9]]); fs(H.c);
+      c.beginPath(); c.moveTo(-4, -8); c.lineTo(-1, -5); c.lineTo(-2, -1); c.moveTo(3, 1); c.lineTo(5, 4); c.strokeStyle = H.dark; c.lineWidth = 1.1; c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.6;
+      c.beginPath(); c.ellipse(-3, 4, 2.6, 1.4, 0.3, 0, TAU); c.fillStyle = '#6A9A3A'; c.fill();
+    } else if (id === 'leaf') {
+      // a pointed leaf head with a vein, fronds behind it
+      for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 2, 2); c.quadraticCurveTo(sd * 12, 4, sd * 9 + Math.sin(t * 5 + sd) * 1.2, 13); c.quadraticCurveTo(sd * 6, 7, 0, 4); c.closePath(); fs('#6AB22A'); }
+      c.beginPath(); c.moveTo(0, -14 - jaw); c.quadraticCurveTo(8, -6, 5, 3); c.quadraticCurveTo(0, 8, -5, 3); c.quadraticCurveTo(-8, -6, 0, -14 - jaw); c.closePath(); fs(H.c);
+      c.beginPath(); c.moveTo(0, -12 - jaw); c.lineTo(0, 5); for (const yy of [-7, -3, 1]) { c.moveTo(0, yy); c.lineTo(3.5, yy - 3); c.moveTo(0, yy); c.lineTo(-3.5, yy - 3); }
+      c.strokeStyle = H.dark; c.lineWidth = 1; c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.6;
+    } else if (id === 'magma') {
+      // a cracked crust head with lava glowing through the seams
+      for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 4, 0); c.quadraticCurveTo(sd * 10, -2, sd * 11, -8); c.quadraticCurveTo(sd * 8, -2, sd * 5, 4); c.closePath(); fs('#2A1410'); }
+      c.beginPath(); c.moveTo(0, -12 - jaw); c.quadraticCurveTo(7, -9, 6.5, -1); c.quadraticCurveTo(6, 6, 0, 7); c.quadraticCurveTo(-6, 6, -6.5, -1); c.quadraticCurveTo(-7, -9, 0, -12 - jaw); c.closePath(); fs('#4A2014');
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.beginPath(); c.moveTo(0, -11 - jaw); c.lineTo(-2, -6); c.lineTo(1, -2); c.lineTo(-1, 3); c.moveTo(1, -2); c.lineTo(5, 0); c.moveTo(-2, -6); c.lineTo(-5, -4);
+      c.strokeStyle = `rgba(255,${150 + 60 * Math.sin(t * 5)},40,.95)`; c.lineWidth = 1.5; c.stroke(); c.restore();
+    } else if (id === 'laser') {
+      // a sleek armoured head with fins and a glowing visor
+      for (const sd of [-1, 1]) { path(c, [[sd * 4, -4], [sd * 11, 2], [sd * 5, 4]]); fs('#8A93A8'); }
+      path(c, [[0, -14 - jaw], [4.5, -8], [6, 0], [4, 6], [-4, 6], [-6, 0], [-4.5, -8]]); fs('#3A3E52');
+      path(c, [[0, -14 - jaw], [2, -9], [-2, -9]]); fs(H.c);
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.beginPath(); c.moveTo(-5, -3); c.lineTo(5, -3); c.strokeStyle = 'rgba(255,60,110,.5)'; c.lineWidth = 4; c.stroke();
+      c.restore();
+      c.beginPath(); c.moveTo(-4.6, -3); c.lineTo(4.6, -3); c.strokeStyle = '#FFC0D0'; c.lineWidth = 1.6; c.stroke(); c.strokeStyle = INK;
+    } else if (id === 'void') {
+      // a dark crystal head with floating shards and one big eye
+      for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1, x = Math.cos(a) * 9, y = 2 + Math.sin(a) * 4; path(c, [[x, y - 2.5], [x + 1.6, y], [x, y + 2.5], [x - 1.6, y]]); fs('#E8A8FF'); }
+      path(c, [[0, -14 - jaw], [6, -5], [5, 4], [0, 8], [-5, 4], [-6, -5]]); fs('#2A0A44');
+      c.beginPath(); c.moveTo(-3, 3); c.lineTo(0, -10 - jaw); c.lineTo(3, 3); c.strokeStyle = H.c; c.lineWidth = 1; c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.6;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.beginPath(); c.arc(0, -3, 4, 0, TAU); c.fillStyle = 'rgba(200,80,255,.45)'; c.fill(); c.restore();
+      c.beginPath(); c.ellipse(0, -3, 2.4, 1.6, 0, 0, TAU); c.fillStyle = '#F4D8FF'; c.fill();
+      c.beginPath(); c.ellipse(0, -3, 0.7, 1.4, 0, 0, TAU); c.fillStyle = INK; c.fill();
     } else {
       // a smooth star head with a glowing third eye
       c.beginPath(); c.ellipse(0, -3, 6, 9, 0, 0, TAU); fs(H.c);
@@ -1301,9 +1452,9 @@ window.DinoHydra = (core) => {
       c.beginPath(); c.arc(0, -4, 3.2, 0, TAU); c.fillStyle = 'rgba(240,200,255,.5)'; c.fill(); c.restore();
       c.beginPath(); c.arc(0, -4, 1.4, 0, TAU); c.fillStyle = '#FFFFFF'; c.fill();
     }
-    // eyes: narrow and glowing
+    // eyes: narrow and glowing (the laser has a visor and the energy head one big eye instead)
     c.fillStyle = id === 'star' ? '#FFE95C' : H.glow;
-    for (const sd of [-1, 1]) {
+    if (id !== 'laser' && id !== 'void') for (const sd of [-1, 1]) {
       c.save(); c.translate(sd * 3.2, id === 'poison' ? -6 : -3); c.rotate(sd * 0.5);
       c.beginPath(); c.ellipse(0, 0, 1.6, 0.9, 0, 0, TAU); c.fill(); c.restore();
     }
@@ -1353,6 +1504,16 @@ window.DinoHydra = (core) => {
         starPath(c, 0, 0, 7.5, 3.2, 5); c.fillStyle = '#E8D0FF'; c.fill();
         c.beginPath(); c.arc(0, 0, 2.2, 0, TAU); c.fillStyle = '#FFFFFF'; c.fill();
         c.restore();
+      } else if (s.id === 'magma') {
+        c.beginPath(); c.arc(s.x, s.y, s.r * 2.4, 0, TAU); c.fillStyle = 'rgba(255,100,20,.28)'; c.fill();
+        for (let i = 1; i <= 3; i++) { c.beginPath(); c.arc(s.x - s.vx * 0.02 * i, s.y - s.vy * 0.02 * i, s.r * (1 - i * 0.22), 0, TAU); c.fillStyle = `rgba(255,${80 + i * 30},20,${0.4 - i * 0.1})`; c.fill(); }
+      } else if (s.id === 'void') {
+        const r = s.r;
+        c.beginPath(); c.arc(s.x, s.y, r * 1.9, 0, TAU); c.fillStyle = 'rgba(170,60,255,.18)'; c.fill();
+        c.strokeStyle = 'rgba(220,150,255,.75)'; c.lineWidth = 2;
+        for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(s.x, s.y, r * (1.05 + i * 0.22), s.spin + i * 2, s.spin + i * 2 + 2.2); c.stroke(); }
+      } else if (s.id === 'leaf') {
+        c.beginPath(); c.arc(s.x, s.y, 13, 0, TAU); c.fillStyle = 'rgba(190,255,90,.16)'; c.fill();
       }
     }
     for (const g of G.gusts) {
@@ -1364,6 +1525,38 @@ window.DinoHydra = (core) => {
       }
     }
     c.restore();
+    drawSolidShots(c);
+  }
+  // Shots with solid bodies (drawn normally, on top of their glow): rocks, leaves, lava bombs, energy orbs.
+  function drawSolidShots(c) {
+    c.lineJoin = 'round'; c.strokeStyle = INK;
+    for (const s of G.shots) {
+      if (s.id === 'earth') {
+        c.save(); c.translate(s.x, s.y); c.rotate(s.rot);
+        path(c, [[-5, -3], [-1, -6], [5, -3], [5, 3], [0, 6], [-5, 3]]); c.fillStyle = '#9A6A36'; c.fill(); c.lineWidth = 1.6; c.stroke();
+        path(c, [[-2, -4], [3, -2], [1, 1]]); c.fillStyle = '#D8A866'; c.fill();
+        c.restore();
+      } else if (s.id === 'leaf') {
+        c.save(); c.translate(s.x, s.y); c.rotate(s.t * 16 * s.side);
+        c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(8, -2, 0, 11); c.quadraticCurveTo(-8, -2, 0, -11);
+        c.fillStyle = '#A8E04A'; c.fill(); c.lineWidth = 1.6; c.stroke();
+        c.beginPath(); c.moveTo(0, -9); c.lineTo(0, 9); c.strokeStyle = '#3E6A12'; c.lineWidth = 1.2; c.stroke(); c.strokeStyle = INK;
+        c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(8, -2, 0, 11); c.strokeStyle = '#F4FFD0'; c.lineWidth = 1; c.stroke(); c.strokeStyle = INK;
+        c.restore();
+      } else if (s.id === 'magma') {
+        c.save(); c.translate(s.x, s.y); c.rotate(s.rot);
+        c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, rr = s.r * (0.85 + 0.15 * Math.sin(i * 2.3)); i ? c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        c.closePath(); c.fillStyle = '#3A1A12'; c.fill(); c.lineWidth = 1.8; c.stroke();
+        c.beginPath(); c.moveTo(-s.r * 0.5, -s.r * 0.2); c.lineTo(0, s.r * 0.2); c.lineTo(s.r * 0.4, -s.r * 0.4); c.moveTo(0, s.r * 0.2); c.lineTo(-s.r * 0.1, s.r * 0.6);
+        c.strokeStyle = '#FFB020'; c.lineWidth = 1.8; c.stroke();
+        c.restore();
+      } else if (s.id === 'void') {
+        const r = s.r;
+        const g = c.createRadialGradient(s.x, s.y, r * 0.1, s.x, s.y, r);
+        g.addColorStop(0, '#000000'); g.addColorStop(0.6, '#2A0646'); g.addColorStop(1, '#A040FF');
+        c.beginPath(); c.arc(s.x, s.y, r, 0, TAU); c.fillStyle = g; c.fill(); c.lineWidth = 1.6; c.strokeStyle = '#E8A8FF'; c.stroke(); c.strokeStyle = INK;
+      }
+    }
   }
   function drawPoisonCloud(c, cl) {
     const k = clamp(cl.life / cl.max, 0, 1), a = Math.min(1, k * 2.5);
@@ -1400,6 +1593,14 @@ window.DinoHydra = (core) => {
       if (f.type === 'ring') {
         c.beginPath(); c.arc(f.x, f.y, f.r + f.grow * (1 - k), 0, TAU);
         c.strokeStyle = `rgba(255,220,150,${k})`; c.lineWidth = 3 * k + 1; c.stroke();
+      } else if (f.type === 'laser') {
+        c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(f.x0, f.y0); c.lineTo(f.x1, f.y1);
+        c.strokeStyle = `rgba(255,40,100,${0.22 * k})`; c.lineWidth = f.w * 2.2; c.stroke();
+        c.strokeStyle = `rgba(255,90,140,${0.75 * k})`; c.lineWidth = f.w * 0.7; c.stroke();
+        c.strokeStyle = `rgba(255,240,245,${k})`; c.lineWidth = Math.max(1, f.w * 0.35); c.stroke();
+        c.beginPath(); c.arc(f.x0, f.y0, f.w * 0.9 * k + 2, 0, TAU); c.fillStyle = `rgba(255,150,190,${0.8 * k})`; c.fill();
+        c.restore();
       } else if (f.type === 'bolt') {
         const rnd = mulberry(Math.floor(f.seed + f.t * 60));
         c.beginPath();
@@ -1726,7 +1927,7 @@ window.DinoHydra = (core) => {
     c.save(); c.scale(scale, scale);
     c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK;
     const open = B && (B.act || (B.charge && B.charge.t < 1.5)) ? 1 : 0;
-    [bossLava, bossSwamp, bossBones, bossCrystal, bossStorm][w](c, t, open);
+    [bossLava, bossSwamp, bossBones, bossCrystal, bossStorm, bossEarth, bossLeaf, bossMagma, bossLaser, bossVoid][w](c, t, open);
     c.restore();
   }
   const glowOn = (c) => { c.save(); c.globalCompositeOperation = 'lighter'; };
@@ -1750,6 +1951,293 @@ window.DinoHydra = (core) => {
     }
     c.restore();
     return tips;
+  }
+
+  // A dragon head pointing down, shared by the new bosses: snout, horns, glowing eyes, a maw that lights up when it attacks.
+  function bossHead(c, o, open) {
+    path(c, [[-30, 40], [30, 40], [27, 68], [15, 96], [-15, 96], [-27, 68]]); fs(c, o.skin, 4);
+    if (o.plate) { path(c, [[-18, 44], [18, 44], [12, 70], [-12, 70]]); c.fillStyle = o.plate; c.fill(); }
+    for (const sd of [-1, 1]) {
+      c.beginPath(); c.moveTo(sd * 18, 46); c.quadraticCurveTo(sd * 50, 34, sd * 56, 4); c.quadraticCurveTo(sd * 42, 30, sd * 26, 58); c.closePath(); fs(c, o.horn, 3);
+    }
+    glowOn(c);
+    for (const sd of [-1, 1]) {
+      c.beginPath(); c.moveTo(sd * 6, 62); c.lineTo(sd * 24, 54); c.lineTo(sd * 20, 66); c.closePath(); c.fillStyle = o.eye; c.fill();
+      c.beginPath(); c.arc(sd * 16, 60, 12, 0, TAU); c.fillStyle = o.eyeGlow; c.fill();
+    }
+    c.restore();
+    if (open) {
+      glowOn(c);
+      c.beginPath(); c.ellipse(0, 92, 14, 8, 0, 0, TAU); c.fillStyle = o.maw; c.fill();
+      c.beginPath(); c.arc(0, 98, 26, 0, TAU); c.fillStyle = o.eyeGlow; c.fill();
+      c.restore();
+    } else { c.beginPath(); c.moveTo(-10, 90); c.lineTo(10, 90); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
+    c.fillStyle = '#FFF4D0';
+    for (const sd of [-1, 1]) { path(c, [[sd * 6, 92], [sd * 9, 102], [sd * 12, 92]]); c.fill(); }
+  }
+
+  // 6. Earth: a hulking rock dragon. Stone-slab wings, a boulder club on the tail, moss, and rocks circling it.
+  function bossEarth(c, t, open) {
+    const f = Math.sin(t * 3.4);
+    // floating rocks orbiting it
+    for (let i = 0; i < 5; i++) {
+      const a = t * 0.7 + i * 1.257, x = Math.cos(a) * 150, y = Math.sin(a) * 60 - 20, r = 9 + (i % 3) * 3;
+      c.save(); c.translate(x, y); c.rotate(t + i);
+      path(c, [[-r, -r * 0.4], [-r * 0.3, -r], [r * 0.8, -r * 0.5], [r, r * 0.4], [0, r], [-r * 0.8, r * 0.6]]); fs(c, '#7A5A3A', 2.5);
+      c.restore();
+    }
+    // tail with a boulder club
+    const tx = Math.sin(t * 1.5) * 30, ty = -148;
+    c.beginPath(); c.moveTo(0, -40); c.bezierCurveTo(-26, -84, tx + 26, -110, tx, ty);
+    c.lineWidth = 28; c.strokeStyle = INK; c.stroke(); c.lineWidth = 21; c.strokeStyle = '#6A4A2A'; c.stroke();
+    c.lineWidth = 3; c.strokeStyle = '#3A2614'; c.setLineDash([4, 12]); c.stroke(); c.setLineDash([]);
+    c.save(); c.translate(tx, ty); c.rotate(Math.sin(t * 1.5) * 0.4);
+    path(c, [[-22, -6], [-12, -24], [10, -26], [24, -8], [20, 14], [0, 22], [-18, 14]]); fs(c, '#8A6A44', 3.5);
+    path(c, [[-8, -16], [6, -18], [10, -4], [-4, -2]]); c.fillStyle = '#A88458'; c.fill();
+    c.restore();
+    // wings: slabs of stone hinged together
+    for (const sd of [-1, 1]) {
+      c.save(); c.scale(sd, 1);
+      for (let i = 0; i < 4; i++) {
+        const a = -0.9 + i * 0.42 - f * 0.12, L = 120 - i * 14;
+        c.save(); c.translate(26, -24); c.rotate(a);
+        path(c, [[0, -10], [L, -16], [L + 10, 2], [L - 6, 16], [0, 12]]); fs(c, ['#6A4A2A', '#7A5634', '#5A3E22', '#6E4C2C'][i], 3);
+        c.beginPath(); c.moveTo(L * 0.3, -4); c.lineTo(L * 0.5, 4); c.lineTo(L * 0.7, -2); c.strokeStyle = '#3A2614'; c.lineWidth = 2; c.stroke();
+        c.restore();
+      }
+      c.restore();
+    }
+    // body: a heap of boulders
+    c.beginPath(); c.ellipse(0, -2, 54, 62, 0, 0, TAU); fs(c, '#6A4A2A', 4);
+    for (const [x, y, r] of [[-26, -30, 16], [22, -36, 14], [-6, -6, 12], [28, 4, 13], [-30, 14, 12], [8, 26, 11]]) {
+      c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, rr = r * (0.85 + 0.15 * Math.sin(i * 2.7 + x)); i ? c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      c.closePath(); fs(c, '#8A6A44', 2.5);
+    }
+    // moss and amber crystals growing out of it
+    c.fillStyle = '#5A8A34';
+    for (const [x, y, rx] of [[-20, -44, 12], [24, -16, 9], [-34, 4, 8], [14, 34, 10]]) { c.beginPath(); c.ellipse(x, y, rx, rx * 0.45, 0.3, 0, TAU); c.fill(); }
+    for (const [x, y, h] of [[-8, -50, 18], [4, -54, 24], [16, -48, 16]]) { path(c, [[x - 5, y + 4], [x, y - h], [x + 5, y + 4]]); fs(c, '#FFB84A', 2); }
+    glowOn(c);
+    c.beginPath(); c.arc(4, -60, 18 + Math.sin(t * 3) * 3, 0, TAU); c.fillStyle = 'rgba(255,190,80,.22)'; c.fill();
+    c.restore();
+    bossHead(c, { skin: '#7A5634', plate: '#8A6A44', horn: '#3A2614', eye: '#FFC84A', eyeGlow: 'rgba(255,190,60,.3)', maw: '#FFD27A' }, open);
+  }
+
+  // 7. Razor leaf: a forest dragon whose wings are huge sharp leaves; vines wrap its body, blade leaves line its tail.
+  function bossLeaf(c, t, open) {
+    const f = Math.sin(t * 4.4);
+    // falling leaves around it
+    for (let i = 0; i < 7; i++) {
+      const k = (t * 0.35 + i / 7) % 1, x = Math.sin(i * 2.3) * 150 + Math.sin(t * 2 + i) * 12, y = -140 + k * 260;
+      c.save(); c.translate(x, y); c.rotate(t * 3 + i); c.globalAlpha = Math.min(1, (1 - k) * 3);
+      c.beginPath(); c.moveTo(0, -7); c.quadraticCurveTo(5, 0, 0, 7); c.quadraticCurveTo(-5, 0, 0, -7); fs(c, '#A8E04A', 1.5);
+      c.restore();
+    }
+    // tail lined with blade leaves
+    const tx = Math.sin(t * 2.2) * 34, ty = -150;
+    c.beginPath(); c.moveTo(0, -40); c.bezierCurveTo(26, -84, tx - 26, -112, tx, ty);
+    c.lineWidth = 22; c.strokeStyle = INK; c.stroke(); c.lineWidth = 15; c.strokeStyle = '#2E5A1A'; c.stroke();
+    for (let i = 1; i <= 4; i++) {
+      const u = i / 5, x = tx * u * u, y = -40 + (ty + 40) * u;
+      for (const sd of [-1, 1]) {
+        c.save(); c.translate(x, y); c.rotate(sd * (1.2 + Math.sin(t * 4 + i) * 0.15));
+        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(7, -12, 0, -26); c.quadraticCurveTo(-7, -12, 0, 0); fs(c, '#8ACB3A', 2);
+        c.restore();
+      }
+    }
+    c.save(); c.translate(tx, ty); c.beginPath(); c.moveTo(0, 6); c.quadraticCurveTo(14, -16, 0, -40); c.quadraticCurveTo(-14, -16, 0, 6); fs(c, '#C8F06A', 3); c.restore();
+    // wings: three giant razor leaves each, fanned out
+    for (const sd of [-1, 1]) {
+      c.save(); c.scale(sd, 1);
+      for (let i = 0; i < 3; i++) {
+        const a = -1.05 + i * 0.5 - f * 0.14, L = 140 - i * 18;
+        c.save(); c.translate(24, -22); c.rotate(a);
+        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(L * 0.5, -L * 0.24, L, 0); c.quadraticCurveTo(L * 0.5, L * 0.24, 0, 0);
+        fs(c, ['#6AB22A', '#7BC23A', '#5A9E22'][i], 3);
+        // the vein and the saw-tooth cutting edge
+        c.beginPath(); c.moveTo(4, 0); c.lineTo(L - 6, 0);
+        for (let k = 1; k < 6; k++) { const x = L * k / 6; c.moveTo(x, 0); c.lineTo(x + 10, -L * 0.1 * Math.sin(Math.PI * k / 6)); c.moveTo(x, 0); c.lineTo(x + 10, L * 0.1 * Math.sin(Math.PI * k / 6)); }
+        c.strokeStyle = '#2E5A1A'; c.lineWidth = 2; c.stroke();
+        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(L * 0.5, -L * 0.24, L, 0); c.strokeStyle = '#E8FFB0'; c.lineWidth = 1.6; c.stroke();
+        c.restore();
+      }
+      c.restore();
+    }
+    // body wrapped in vines, with a flower crest
+    c.beginPath(); c.ellipse(0, -2, 48, 60, 0, 0, TAU); fs(c, '#3E7A22', 4);
+    c.beginPath(); c.ellipse(0, 8, 26, 40, 0, 0, TAU); c.fillStyle = '#A8D86A'; c.fill();
+    c.strokeStyle = '#1E4010'; c.lineWidth = 4;
+    for (const y of [-34, -6, 22]) { c.beginPath(); c.moveTo(-46, y); c.bezierCurveTo(-16, y + 18, 16, y - 14, 46, y + 6); c.stroke(); }
+    c.strokeStyle = '#6AB22A'; c.lineWidth = 2;
+    for (const y of [-34, -6, 22]) { c.beginPath(); c.moveTo(-46, y); c.bezierCurveTo(-16, y + 18, 16, y - 14, 46, y + 6); c.stroke(); }
+    for (let i = 0; i < 6; i++) {
+      c.save(); c.translate(0, -50); c.rotate(i / 6 * TAU + t * 0.6);
+      c.beginPath(); c.ellipse(0, -11, 5, 11, 0, 0, TAU); fs(c, '#FF7AB0', 2); c.restore();
+    }
+    c.beginPath(); c.arc(0, -50, 6, 0, TAU); fs(c, '#FFE95C', 2);
+    bossHead(c, { skin: '#4E8A2A', plate: '#6AB22A', horn: '#C8F06A', eye: '#FFE95C', eyeGlow: 'rgba(230,255,120,.28)', maw: '#E8FF9A' }, open);
+  }
+
+  // 8. Magma: a volcano dragon. A smoking crater on its back spits lava, basalt plates cover it, lava pours down its sides.
+  function bossMagma(c, t, open) {
+    const f = Math.sin(t * 4.6), pulse = 0.6 + 0.4 * Math.sin(t * 5);
+    // tail of stacked basalt columns
+    const tx = Math.sin(t * 1.8) * 30, ty = -146;
+    c.beginPath(); c.moveTo(0, -40); c.bezierCurveTo(-30, -80, tx + 30, -112, tx, ty);
+    c.lineWidth = 26; c.strokeStyle = INK; c.stroke(); c.lineWidth = 19; c.strokeStyle = '#2A2226'; c.stroke();
+    glowOn(c); c.lineWidth = 5; c.strokeStyle = `rgba(255,${110 + pulse * 70},30,.8)`; c.setLineDash([3, 14]); c.stroke(); c.setLineDash([]); c.restore();
+    c.save(); c.translate(tx, ty);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; path(c, [[Math.cos(a) * 8, Math.sin(a) * 8], [Math.cos(a - 0.3) * 20, Math.sin(a - 0.3) * 20], [Math.cos(a + 0.3) * 20, Math.sin(a + 0.3) * 20]]); fs(c, '#3A3036', 2); }
+    c.restore();
+    // wings: black rock membrane with lava rivers in the ribs
+    for (const sd of [-1, 1]) {
+      const tips = batWing(c, sd, f, { fill: '#1E181C', ribs: '#FF7A1A', ribW: 4.5 });
+      glowOn(c); c.scale(sd, 1);
+      c.beginPath(); for (const [x, y] of tips) { c.moveTo(28, -26); c.quadraticCurveTo(x * 0.5, y * 0.6 - 16, x, y); }
+      c.strokeStyle = `rgba(255,200,60,${0.4 + pulse * 0.4})`; c.lineWidth = 2; c.stroke();
+      c.restore();
+    }
+    // body covered in hexagon basalt plates, lava glowing between them
+    c.beginPath(); c.ellipse(0, -2, 54, 62, 0, 0, TAU); fs(c, '#FF6A1A', 4);
+    glowOn(c); c.beginPath(); c.ellipse(0, -2, 50, 58, 0, 0, TAU); c.fillStyle = `rgba(255,200,60,${0.25 + pulse * 0.25})`; c.fill(); c.restore();
+    for (const [x, y] of [[-24, -36], [0, -44], [24, -36], [-34, -10], [-12, -18], [12, -18], [34, -10], [-26, 14], [0, 6], [26, 14], [-14, 36], [14, 36]]) {
+      c.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.5; i ? c.lineTo(x + Math.cos(a) * 11, y + Math.sin(a) * 11) : c.moveTo(x + Math.cos(a) * 11, y + Math.sin(a) * 11); }
+      c.closePath(); fs(c, '#2E262A', 2.2);
+    }
+    // the crater on its back: smoke, then lava bursting out
+    c.beginPath(); c.ellipse(0, -52, 22, 11, 0, 0, TAU); fs(c, '#3A3036', 3);
+    c.beginPath(); c.ellipse(0, -52, 14, 6, 0, 0, TAU); c.fillStyle = '#FFD23F'; c.fill();
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.5 + i / 4) % 1;
+      c.globalAlpha = 0.5 * (1 - k); c.beginPath(); c.arc(Math.sin(i * 2 + t) * 10, -60 - k * 80, 10 + k * 22, 0, TAU); c.fillStyle = '#3A3036'; c.fill();
+    }
+    c.globalAlpha = 1;
+    glowOn(c);
+    for (let i = 0; i < 6; i++) {
+      const k = (t * 1.1 + i / 6) % 1, a = (i - 2.5) * 0.35;
+      c.beginPath(); c.arc(Math.sin(a) * k * 70, -54 - Math.sin(Math.PI * k) * 60 + k * 20, 4 * (1 - k * 0.5), 0, TAU); c.fillStyle = i % 2 ? '#FFD23F' : '#FF6A1A'; c.fill();
+    }
+    c.beginPath(); c.arc(0, -54, 26 * pulse, 0, TAU); c.fillStyle = 'rgba(255,140,30,.3)'; c.fill();
+    c.restore();
+    // lava running down its sides
+    c.strokeStyle = '#FF8A2A'; c.lineWidth = 4;
+    for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 14, -46); c.quadraticCurveTo(sd * 46, -20, sd * 40, 30); c.stroke(); }
+    bossHead(c, { skin: '#2E262A', plate: '#4A3A3E', horn: '#140C0E', eye: '#FFE45C', eyeGlow: 'rgba(255,140,30,.35)', maw: '#FFD23F' }, open);
+  }
+
+  // 9. Laser: an armoured machine dragon. Steel plates, blade wings with red light strips, shoulder cannons and a sweeping eye laser.
+  function bossLaser(c, t, open) {
+    const f = Math.sin(t * 3), scan = Math.sin(t * 1.6) * 0.7;
+    // tail: segmented steel with a blade
+    const tx = Math.sin(t * 1.7) * 28, ty = -148;
+    for (let i = 0; i <= 6; i++) {
+      const u = i / 6, x = tx * u * u, y = -36 + (ty + 36) * u, r = 12 - i * 1.1;
+      c.beginPath(); c.arc(x, y, r, 0, TAU); fs(c, i % 2 ? '#4A4E62' : '#5E6378', 2.5);
+    }
+    c.save(); c.translate(tx, ty); path(c, [[-10, 4], [0, -34], [10, 4]]); fs(c, '#C8CEDC', 3);
+    glowOn(c); c.beginPath(); c.moveTo(0, -30); c.lineTo(0, 0); c.strokeStyle = '#FF2E6A'; c.lineWidth = 2.5; c.stroke(); c.restore(); c.restore();
+    // wings: angular steel blades with light strips
+    for (const sd of [-1, 1]) {
+      c.save(); c.scale(sd, 1);
+      for (let i = 0; i < 3; i++) {
+        const a = -0.8 + i * 0.45 - f * 0.1, L = 136 - i * 20;
+        c.save(); c.translate(26, -20); c.rotate(a);
+        path(c, [[0, -9], [L - 20, -14], [L, 0], [L - 26, 10], [0, 9]]); fs(c, ['#3A3E52', '#464A60', '#33374A'][i], 3);
+        glowOn(c); c.beginPath(); c.moveTo(8, 0); c.lineTo(L - 24, -2);
+        c.strokeStyle = `rgba(255,46,106,${0.6 + 0.4 * Math.sin(t * 6 + i)})`; c.lineWidth = 3; c.stroke(); c.restore();
+        c.restore();
+      }
+      c.restore();
+    }
+    // body: armour plates and rivets around a reactor core
+    path(c, [[-50, -40], [-20, -64], [20, -64], [50, -40], [54, 16], [30, 48], [-30, 48], [-54, 16]]); fs(c, '#3A3E52', 4);
+    path(c, [[-36, -34], [36, -34], [40, 8], [24, 34], [-24, 34], [-40, 8]]); fs(c, '#4E5368', 2.5);
+    c.fillStyle = '#9AA3B8';
+    for (const [x, y] of [[-30, -28], [30, -28], [-34, 4], [34, 4], [-20, 28], [20, 28]]) { c.beginPath(); c.arc(x, y, 2.4, 0, TAU); c.fill(); }
+    glowOn(c);
+    c.beginPath(); c.arc(0, -6, 18 + Math.sin(t * 8) * 2, 0, TAU); c.fillStyle = 'rgba(255,46,106,.35)'; c.fill();
+    c.beginPath(); c.arc(0, -6, 9, 0, TAU); c.fillStyle = '#FFC0D0'; c.fill();
+    c.restore();
+    c.beginPath(); c.arc(0, -6, 12, 0, TAU); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+    // shoulder cannons
+    for (const sd of [-1, 1]) {
+      c.save(); c.translate(sd * 44, -44); c.rotate(sd * 0.25);
+      c.beginPath(); c.rect(-8, -6, 16, 30); fs(c, '#5E6378', 3);
+      glowOn(c); c.beginPath(); c.arc(0, 24, 5 + (open ? 4 : 0), 0, TAU); c.fillStyle = '#FF2E6A'; c.fill(); c.restore();
+      c.restore();
+    }
+    bossHead(c, { skin: '#464A60', plate: '#5E6378', horn: '#C8CEDC', eye: '#FF5A8A', eyeGlow: 'rgba(255,46,106,.35)', maw: '#FFC0D0' }, open);
+    // the eye laser sweeping the ground in front of it
+    glowOn(c);
+    c.save(); c.translate(0, 62); c.rotate(scan);
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 260); c.strokeStyle = 'rgba(255,46,106,.22)'; c.lineWidth = 7; c.stroke();
+    c.strokeStyle = 'rgba(255,200,215,.6)'; c.lineWidth = 1.5; c.stroke();
+    c.restore(); c.restore();
+  }
+
+  // 10. Dark energy: a shadow dragon made of black crystal and purple light. Energy wings, orbiting orbs, a crown of floating shards, one huge eye.
+  function bossVoid(c, t, open) {
+    const f = Math.sin(t * 3.6), pulse = 0.6 + 0.4 * Math.sin(t * 3);
+    // dark aura
+    glowOn(c);
+    const g = c.createRadialGradient(0, 0, 20, 0, 0, 190); g.addColorStop(0, 'rgba(150,40,255,.35)'); g.addColorStop(1, 'rgba(150,40,255,0)');
+    c.beginPath(); c.arc(0, 0, 190, 0, TAU); c.fillStyle = g; c.fill();
+    c.restore();
+    // tail: a trail of floating crystal pieces
+    const tx = Math.sin(t * 1.6) * 34, ty = -150;
+    for (let i = 0; i <= 7; i++) {
+      const u = i / 7, x = tx * u * u + Math.sin(t * 3 + i) * 3, y = -40 + (ty + 40) * u, r = 13 - i * 1.2;
+      path(c, [[x, y - r], [x + r * 0.8, y], [x, y + r], [x - r * 0.8, y]]); fs(c, '#2A0A44', 2.5);
+      glowOn(c); c.beginPath(); c.arc(x, y, r * 0.45, 0, TAU); c.fillStyle = 'rgba(200,100,255,.6)'; c.fill(); c.restore();
+    }
+    // wings of pure energy
+    for (const sd of [-1, 1]) {
+      glowOn(c);
+      const tips = batWing(c, sd, f, { fill: `rgba(140,40,255,${0.25 + pulse * 0.1})`, lw: 0.01 });
+      c.scale(sd, 1);
+      c.beginPath(); for (const [x, y] of tips) { c.moveTo(28, -26); c.quadraticCurveTo(x * 0.5, y * 0.6 - 16, x, y); }
+      c.strokeStyle = 'rgba(230,170,255,.85)'; c.lineWidth = 3; c.stroke();
+      for (const [x, y] of tips) { c.beginPath(); c.arc(x, y, 6 + pulse * 4, 0, TAU); c.fillStyle = 'rgba(220,140,255,.6)'; c.fill(); }
+      c.restore();
+    }
+    // orbiting energy orbs
+    for (let i = 0; i < 4; i++) {
+      const a = -t * 1.2 + i * 1.57, x = Math.cos(a) * 92, y = Math.sin(a) * 42 - 6;
+      glowOn(c); c.beginPath(); c.arc(x, y, 14, 0, TAU); c.fillStyle = 'rgba(190,80,255,.3)'; c.fill(); c.restore();
+      c.beginPath(); c.arc(x, y, 6.5, 0, TAU); fs(c, '#0E0418', 2);
+      c.beginPath(); c.arc(x, y, 6.5, 0, TAU); c.strokeStyle = '#E8A8FF'; c.lineWidth = 1.5; c.stroke();
+    }
+    // body: black crystal with glowing veins
+    path(c, [[0, -66], [40, -44], [52, -4], [40, 36], [0, 52], [-40, 36], [-52, -4], [-40, -44]]); fs(c, '#16061F', 4);
+    path(c, [[0, -66], [20, -20], [0, 52], [-20, -20]]); c.fillStyle = '#2A0A44'; c.fill();
+    glowOn(c);
+    c.strokeStyle = `rgba(200,100,255,${0.5 + pulse * 0.5})`; c.lineWidth = 2.5;
+    for (const sd of [-1, 1]) {
+      c.beginPath(); c.moveTo(0, -30); c.lineTo(sd * 18, -36); c.lineTo(sd * 34, -20); c.lineTo(sd * 30, 6); c.lineTo(sd * 42, 18); c.stroke();
+      c.beginPath(); c.moveTo(sd * 18, -36); c.lineTo(sd * 24, -54); c.stroke();
+    }
+    c.beginPath(); c.arc(0, -10, 16 * pulse + 6, 0, TAU); c.fillStyle = 'rgba(180,60,255,.4)'; c.fill();
+    c.restore();
+    // crown of floating shards
+    for (let i = 0; i < 5; i++) {
+      const x = (i - 2) * 16, y = -76 - Math.abs(i - 2) * -6 + Math.sin(t * 2.5 + i) * 4, h = 22 - Math.abs(i - 2) * 4;
+      path(c, [[x - 5, y + 4], [x, y - h], [x + 5, y + 4]]); fs(c, '#3A1060', 2.5);
+      glowOn(c); c.beginPath(); c.moveTo(x, y - h + 4); c.lineTo(x, y + 2); c.strokeStyle = '#E8A8FF'; c.lineWidth = 1.5; c.stroke(); c.restore();
+    }
+    // head: dark, with one huge eye instead of two
+    path(c, [[-30, 40], [30, 40], [27, 68], [15, 96], [-15, 96], [-27, 68]]); fs(c, '#1E0830', 4);
+    for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 18, 46); c.quadraticCurveTo(sd * 50, 34, sd * 56, 4); c.quadraticCurveTo(sd * 42, 30, sd * 26, 58); c.closePath(); fs(c, '#3A1060', 3); }
+    glowOn(c); c.beginPath(); c.arc(0, 62, 20 + pulse * 4, 0, TAU); c.fillStyle = 'rgba(200,80,255,.4)'; c.fill(); c.restore();
+    c.beginPath(); c.ellipse(0, 62, 14, 9, 0, 0, TAU); fs(c, '#F4D8FF', 3);
+    c.beginPath(); c.ellipse(Math.sin(t * 1.3) * 5, 62, 3.4, 7.5, 0, 0, TAU); c.fillStyle = INK; c.fill();
+    if (open) {
+      glowOn(c);
+      c.beginPath(); c.ellipse(0, 90, 13, 7, 0, 0, TAU); c.fillStyle = '#E8A8FF'; c.fill();
+      c.beginPath(); c.arc(0, 96, 26, 0, TAU); c.fillStyle = 'rgba(180,60,255,.4)'; c.fill();
+      c.restore();
+    } else { c.beginPath(); c.moveTo(-10, 88); c.lineTo(10, 88); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
+    c.fillStyle = '#F4D8FF';
+    for (const sd of [-1, 1]) { path(c, [[sd * 6, 90], [sd * 9, 100], [sd * 12, 90]]); c.fill(); }
   }
 
   // 1. Lava: a molten dragon with glowing cracks, obsidian horns, a burning tail and dripping magma.
@@ -2176,6 +2664,24 @@ window.DinoHydra = (core) => {
         L.cool[id] += 0.55;
         const cnt = lv >= 3 ? 2 : 1;
         for (let i = 0; i < cnt; i++) S(h.x, h.y, h.a * 0.8 + (i - (cnt - 1) / 2) * 0.6, 130, { spin: 0, trail: [], r: 6, wob: rand(0, TAU) });
+      } else if (id === 'earth') {
+        L.cool[id] += 0.7;
+        const n = 3 + lv;
+        for (let i = 0; i < n; i++) S(h.x, h.y, h.a * 0.3 + (i / (n - 1) - 0.5) * 0.62, rand(150, 175), { r: 5, ttl: 0.45, rot: rand(0, TAU) });
+      } else if (id === 'leaf') {
+        L.cool[id] += 1.0;
+        const side = (L.leafSide = -(L.leafSide || 1));
+        L.shots.push({ id, leaf: true, ox: h.x, oy: h.y, x: h.x, y: h.y, a: h.a * 0.4, side, R: 80, dur: 1.1, t: 0, r: 9, vx: 0, vy: 0 });
+      } else if (id === 'magma') {
+        L.cool[id] += 1.0;
+        S(h.x, h.y, h.a * 0.3, 150, { bomb: true, fuse: 0.5, blast: 14 + lv * 3, r: 6, rot: 0 });
+      } else if (id === 'laser') {
+        L.cool[id] += 0.6;
+        const angs = lv >= 4 ? [0, -0.16, 0.16] : lv >= 3 ? [-0.1, 0.1] : [0];
+        for (const a of angs) { const aa = h.a * 0.25 + a; L.fx.push({ type: 'laser', x0: h.x, y0: h.y, x1: h.x + Math.sin(aa) * 300, y1: h.y - Math.cos(aa) * 300, w: 2 + lv * 0.8, t: 0.16, max: 0.16 }); }
+      } else if (id === 'void') {
+        L.cool[id] += 1.8;
+        S(h.x, h.y, h.a * 0.2, 55, { orb: true, r: 8 + lv * 1.5, spin: 0 });
       }
     });
     for (const s of L.shots) {
@@ -2184,10 +2690,17 @@ window.DinoHydra = (core) => {
         s.spin += dt * 8; s.trail.push(s.x, s.y); if (s.trail.length > 12) s.trail.splice(0, 2);
         s.vx += Math.sin(s.t * 7 + s.wob) * 300 * dt;
       }
-      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.leaf) leafMove(s); else { s.x += s.vx * dt; s.y += s.vy * dt; }
+      if (s.rot != null) s.rot += dt * 10;
+      if (s.orb) s.spin += dt * 4;
+      if (s.ttl != null && (s.ttl -= dt) <= 0) s.dead = true;
       if (s.glob) {
         s.fuse -= dt; s.vy *= Math.pow(0.3, dt);
         if (s.fuse <= 0) { s.dead = true; L.clouds.push({ x: s.x, y: s.y, r: 10 + s.lv * 2.5, life: 1.2, max: 1.2 }); }
+      }
+      if (s.bomb) {
+        s.fuse -= dt; s.vy *= Math.pow(0.3, dt);
+        if (s.fuse <= 0) { s.dead = true; L.fx.push({ type: 'blast', x: s.x, y: s.y, r: s.blast, t: 0.35, max: 0.35 }); }
       }
       if (s.y < top - 20) s.dead = true;
     }
