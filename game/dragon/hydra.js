@@ -266,39 +266,53 @@ window.DinoHydra = (core) => {
   const headsList = () => HEAD_ORDER.filter((h) => h === 'fire' || rec().unlocked.includes(h));
   // The heads you take along: the ones you've grown and switched on (at least one).
   const MAX_HEADS = 3;
-  const activeHeads = () => {
+  // r.active is where each head sits on the monster (r.active[k] is neck k); r.picks remembers the order they were picked in,
+  // so when a 4th head comes in, the oldest pick makes room and the new head takes its neck.
+  const arranged = () => {
     const r = rec(), all = headsList();
     if (!Array.isArray(r.active)) return all.slice(0, MAX_HEADS);
-    const on = all.filter((h) => r.active.includes(h)).slice(0, MAX_HEADS);
-    return on.length ? on : [all[0]];
+    return r.active.filter((h, i, a) => all.includes(h) && a.indexOf(h) === i).slice(0, MAX_HEADS);
   };
-  // r.active keeps the order the heads were picked in, so the oldest pick is the one that makes room.
-  const picked = () => {
-    const r = rec(), all = headsList();
-    return Array.isArray(r.active) ? r.active.filter((h) => all.includes(h)).slice(-MAX_HEADS) : all.slice(0, MAX_HEADS);
-  };
-  function toggleHead(id) {
+  const activeHeads = () => { const on = arranged(); return on.length ? on : [headsList()[0]]; };
+  function picksOf(act) {
     const r = rec();
-    let act = picked();
+    const p = (Array.isArray(r.picks) ? r.picks : []).filter((h) => act.includes(h));
+    for (const h of act) if (!p.includes(h)) p.unshift(h);
+    return p;
+  }
+  function saveHeads(act, picks) { const r = rec(); r.active = act; r.picks = picks; store.save(); }
+  function toggleHead(id) {
+    const act = activeHeads(), picks = picksOf(act);
     if (act.includes(id)) {
       if (act.length === 1) return false; // the last head stays
-      act = act.filter((h) => h !== id);
-      r.active = act; store.save();
+      saveHeads(act.filter((h) => h !== id), picks.filter((h) => h !== id));
       return 'off';
     }
-    act.push(id);
-    const out = act.length > MAX_HEADS ? act.shift() : null;
-    r.active = act; store.save();
-    return out || 'on';
+    if (act.length < MAX_HEADS) { act.push(id); picks.push(id); saveHeads(act, picks); return 'on'; }
+    const out = picks.shift();
+    act[act.indexOf(out)] = id; picks.push(id);
+    saveHeads(act, picks);
+    return out;
   }
-  // A new head from a boss: it takes the place of the head you choose (or just joins if there's room).
+  // A new head from a boss: it takes the neck of the head you choose (or just joins if there's room).
   function swapHead(newId, oldId) {
-    const r = rec();
-    let act = picked().filter((h) => h !== newId);
-    if (oldId) act = act.filter((h) => h !== oldId);
-    act.push(newId);
-    r.active = act.slice(-MAX_HEADS); store.save();
+    let act = activeHeads().filter((h) => h !== newId), picks = picksOf(act);
+    if (oldId && act.includes(oldId)) { act[act.indexOf(oldId)] = newId; picks = picks.filter((h) => h !== oldId); }
+    else if (act.length < MAX_HEADS) act.push(newId);
+    else { const out = picks.shift(); act[act.indexOf(out)] = newId; }
+    picks.push(newId);
+    saveHeads(act.slice(0, MAX_HEADS), picks);
   }
+  // Swap the heads on two necks.
+  function moveHead(i, j) {
+    const act = activeHeads();
+    if (!act[i] || !act[j] || i === j) return false;
+    [act[i], act[j]] = [act[j], act[i]];
+    saveHeads(act, picksOf(act));
+    return true;
+  }
+  // Necks from left to right on the screen: which neck index sits in each spot.
+  const neckOrder = (n) => { const a = headSlots(n); return a.map((_, k) => k).sort((i, j) => a[i] - a[j]); };
 
   // ---------- Canvas ----------
   const cv = $('#hcv');
@@ -687,9 +701,9 @@ window.DinoHydra = (core) => {
         for (let i = 0; i < cnt; i++) S(h.x, h.y, h.a * 0.8 + (i - (cnt - 1) / 2) * 0.5, sp, { dmg: 1.5, home: true, life: 2.4, spin: 0, r: 6, trail: [] });
       } else if (id === 'earth') {
         // a short-range spray of heavy rocks
-        P.cool[id] += Math.max(0.5, 0.72 - lv * 0.05);
-        const n = 3 + Math.min(lv, 5), sprd = 0.62;
-        for (let i = 0; i < n; i++) S(h.x, h.y, h.a * 0.3 + (i / (n - 1) - 0.5) * sprd + rand(-0.04, 0.04), rand(400, 460), { dmg: lv >= 3 ? 1.3 : 1.1, r: 5, ttl: 0.56, rot: rand(0, TAU) });
+        P.cool[id] += Math.max(0.42, 0.62 - lv * 0.05);
+        const n = 3 + Math.min(lv, 5), sprd = 0.42;
+        for (let i = 0; i < n; i++) S(h.x, h.y, h.a * 0.25 + (i / (n - 1) - 0.5) * sprd + rand(-0.03, 0.03), rand(430, 480), { dmg: 1.8 + lv * 0.25, r: 6.5, ttl: 0.68, rot: rand(0, TAU) });
         sfx.tone(110, 0.1, 'square', 0.025, 0, 70);
       } else if (id === 'leaf') {
         // razor leaves fly out in a curve and come back, cutting everything on the way
@@ -1533,6 +1547,7 @@ window.DinoHydra = (core) => {
     for (const s of G.shots) {
       if (s.id === 'earth') {
         c.save(); c.translate(s.x, s.y); c.rotate(s.rot);
+        c.scale(1.3, 1.3);
         path(c, [[-5, -3], [-1, -6], [5, -3], [5, 3], [0, 6], [-5, 3]]); c.fillStyle = '#9A6A36'; c.fill(); c.lineWidth = 1.6; c.stroke();
         path(c, [[-2, -4], [3, -2], [1, 1]]); c.fillStyle = '#D8A866'; c.fill();
         c.restore();
@@ -2601,22 +2616,29 @@ window.DinoHydra = (core) => {
       b.setAttribute('aria-label', open ? H.name : `נעול, נפתח אחרי עולם ${i}`);
       b.setAttribute('aria-pressed', act);
       b.innerHTML = `<img src="${headURL(id)}" alt="">`
-        + (!open ? `<span class="lock">🔒<small>${i}</small></span>` : act ? `<span class="mark on">${on.indexOf(id) + 1}</span>` : '<span class="mark add">+</span>')
+        + (!open ? `<span class="lock">🔒<small>${i}</small></span>` : act ? '<span class="mark on">✓</span>' : '<span class="mark add">+</span>')
         + (open ? pips(heroLevel(id)) : '');
       b.addEventListener('click', () => pickHead(id));
       box.appendChild(b);
     });
-    // the three slots on the monster
+    // the slots on the monster, in the same left-to-right order as its necks
     const slots = $('#slots');
     slots.innerHTML = '';
-    for (let k = 0; k < MAX_HEADS; k++) {
-      const id = on[k], b = document.createElement('button');
-      b.className = `slot${id ? ' full' : ''}`;
+    if (lair.sel != null && !on[lair.sel]) lair.sel = null;
+    const spots = [...neckOrder(on.length), ...Array(MAX_HEADS - on.length).fill(-1)];
+    for (const k of spots) {
+      const id = on[k], b = document.createElement('div');
+      b.className = `slot${id ? ' full' : ''}${k >= 0 && lair.sel === k ? ' picked' : ''}`;
+      b.setAttribute('role', 'button');
       if (id) {
+        b.dataset.k = k;
         b.style.setProperty('--hc', HEADS[id].c); b.style.setProperty('--hg', HEADS[id].glow);
-        b.innerHTML = `<img src="${headURL(id)}" alt="">`;
-        b.setAttribute('aria-label', `להוציא את ${HEADS[id].name}`);
-        b.addEventListener('click', () => pickHead(id));
+        b.innerHTML = `<img src="${headURL(id)}" alt=""><button class="slot-x" aria-label="להוציא את ${HEADS[id].name}">✕</button>`;
+        b.setAttribute('aria-label', `${HEADS[id].name}: נוגעים כדי להזיז`);
+        const x = b.querySelector('.slot-x');
+        x.addEventListener('pointerdown', (e) => e.stopPropagation());
+        x.addEventListener('click', (e) => { e.stopPropagation(); lair.sel = null; pickHead(id); });
+        b.addEventListener('pointerdown', (e) => slotDown(e, k));
       } else {
         b.innerHTML = '<span>+</span>';
         b.setAttribute('aria-label', 'מקום פנוי לראש');
@@ -2625,11 +2647,50 @@ window.DinoHydra = (core) => {
       slots.appendChild(b);
     }
     $('#headCount').innerHTML = `ראשים בקרב <b>${on.length}/${MAX_HEADS}</b>`;
+    $('#slotHint').textContent = on.length < 2 ? '' : lair.sel != null ? 'עכשיו נוגעים בראש אחר כדי להחליף מקום' : 'נוגעים בראש ואז בעוד אחד כדי להחליף מקומות';
     const H = HEADS[shownHead], open = isOpen(shownHead), act = on.includes(shownHead);
     const perk = $('#charPerk');
     perk.style.setProperty('--hc', H.c);
     perk.innerHTML = !open ? `🔒 ${H.name} גדל אחרי עולם ${HEAD_ORDER.indexOf(shownHead)}`
       : `<b class="hn">${H.name}</b> ${H.lv[heroLevel(shownHead) - 1]} ${pips(heroLevel(shownHead))} <b class="${act ? 'is-on' : 'is-off'}">${act ? 'בקרב' : 'בחוץ'}</b>`;
+  }
+
+  // Rearranging the heads: tap one slot then another, or drag one slot onto another.
+  function slotDown(e, k) {
+    sfx.init();
+    const el = e.currentTarget, x0 = e.clientX, y0 = e.clientY;
+    let moved = false, ghost = null;
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    const move = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) { moved = true; el.classList.add('dragging'); ghost = true; }
+      if (ghost) el.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px) scale(1.12)`;
+    };
+    const up = (ev) => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      el.style.transform = ''; el.classList.remove('dragging');
+      if (ev.type === 'pointercancel') return;
+      if (moved) {
+        el.style.visibility = 'hidden';
+        const over = document.elementFromPoint(ev.clientX, ev.clientY);
+        el.style.visibility = '';
+        const tgt = over && over.closest('.slot.full');
+        if (tgt && +tgt.dataset.k !== k) swapSlots(k, +tgt.dataset.k); else buildTitle();
+        return;
+      }
+      if (lair.sel == null) { lair.sel = k; sfx.tap(); shownHead = activeHeads()[k]; buildTitle(); }
+      else if (lair.sel === k) { lair.sel = null; sfx.tap(); buildTitle(); }
+      else swapSlots(lair.sel, k);
+    };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  function swapSlots(i, j) {
+    lair.sel = null;
+    if (moveHead(i, j)) {
+      const act = activeHeads();
+      for (const k of [i, j]) { lair.grow[act[k]] = 0.55; lair.pop[act[k]] = false; }
+      sfx.tone(440, 0.08, 'triangle', 0.05); sfx.tone(660, 0.1, 'triangle', 0.05, 0.08);
+    }
+    buildTitle();
   }
 
   // The lair's little show: the same shots as in the game, flying up out of the picture.

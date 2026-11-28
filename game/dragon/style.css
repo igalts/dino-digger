@@ -606,3 +606,19 @@ img { -webkit-user-drag: none; }
 #title .char .pips { bottom: 2px; }
 #title .char .pips i { width: 5px; }
 @media (max-height: 620px) { #title .char.head { height: min(50px, 13vw); } }
+
+/* ---------- Head cards: centred rows; slots you can rearrange ---------- */
+#title .chars { display: flex; flex-wrap: wrap; justify-content: center; max-width: 340px; }
+.lair-bar { flex-wrap: wrap; row-gap: 2px; }
+.slots { direction: ltr; }
+.slot { touch-action: none; cursor: grab; transition: transform .12s; }
+.slot.picked { transform: translateY(-6px) scale(1.08); box-shadow: 0 0 0 3px #fff, 0 0 18px var(--hc); animation: none; }
+.slot.dragging { z-index: 5; transition: none; box-shadow: 0 8px 20px rgba(0,0,0,.6), 0 0 18px var(--hc); }
+.slot.full::after { content: none; }
+.slot-x {
+  position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center; background: #1A1F38; border: 1.5px solid rgba(255,255,255,.55);
+  font: 800 12px/1 var(--body); color: #fff;
+}
+.slot-hint { flex-basis: 100%; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); min-height: 0; }
+.slot-hint:empty { display: none; }
