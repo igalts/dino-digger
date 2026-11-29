@@ -364,7 +364,6 @@
   $('#pause').addEventListener('click', (e) => { if (e.target.id === 'pause') { sfx.tap(); togglePause(false); } });
   on('#restartBtn', () => playLevel(G.w, G.l));
   on('#pauseMapBtn', () => { paused = false; hideOverlays(); show('world'); });
-  on('#pauseHomeBtn', () => { paused = false; hideOverlays(); show('title'); });
   on('#pauseMuteBtn', () => { store.data.muted = !store.data.muted; store.save(); $('#pauseMuteBtn').classList.toggle('muted', !!store.data.muted); });
   on('#ctrlInfoBtn', showHelp);
   on('#ctrlInfoClose', () => { $('#ctrlInfo').hidden = true; if (paused) $('#pause').hidden = false; });
