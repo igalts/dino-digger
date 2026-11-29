@@ -751,7 +751,7 @@ window.DinoHydra = (core) => {
     if (W.leafN !== cnt) {
       W.shots = W.shots.filter((s) => !s.orbit);
       for (let k = 0; k < cnt; k++) W.shots.push({ id: 'leaf', leaf: true, orbit: true, k, side: 1, x: P.x, y: P.y, t: 0, r: real ? 13 : 9, vx: 0, vy: 0,
-        ...(real ? { pierce: true, rehit: 0.2, hit: new Map(), dmg: 1.9 + lv * 0.45 } : {}) });
+        ...(real ? { pierce: true, rehit: 0.2, hit: new Map(), dmg: 2.7 + lv * 0.65 } : {}) });
       W.leafN = cnt;
       if (real) sfx.tone(900, 0.12, 'triangle', 0.02, 0, 500);
     }
