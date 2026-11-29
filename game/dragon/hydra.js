@@ -941,11 +941,12 @@ window.DinoHydra = (core) => {
   }
 
   // ---------- Things to avoid: hazards that can't be destroyed ----------
-  // Every world adds a new kind: mines, saw blades, sticky slime, a spiked ball that chases you, a laser fence with a gap.
+  // Worlds 1-5 have only mines. From world 6 on, every world adds a new kind: saw blades, sticky slime, a spiked ball that chases you, a laser fence with a gap.
   // Our shots break on the solid ones (the beam, lightning, wind, leaves and energy orbs pass by).
   const HAZARDS = ['mine', 'saw', 'goo', 'chaser', 'fence'];
   function pickHazard() {
-    const n = G.bossFight ? Math.min(3, G.w + 1) : Math.min(HAZARDS.length, G.w + 2);
+    const extra = Math.max(0, G.w - 4); // world 6 = one new kind, world 9 and up = all four
+    const n = 1 + (G.bossFight ? Math.min(2, extra) : extra);
     const pool = HAZARDS.slice(0, Math.max(1, n));
     let kind = pool[Math.floor(Math.random() * pool.length)];
     if (kind === G.lastHaz && pool.length > 1 && Math.random() < 0.6) kind = pool[Math.floor(Math.random() * pool.length)];
@@ -1179,8 +1180,8 @@ window.DinoHydra = (core) => {
         }
         continue;
       }
-      // mines and slime: their lane down the screen flashes, with arrows running down it
-      const w = 60, goo = wn.kind === 'goo', col = goo ? '90,230,60' : '255,40,60', col2 = goo ? '150,255,110' : '255,80,90';
+      // mines and slime: their lane down the screen flashes red, with arrows running down it
+      const w = 60, col = '255,40,60', col2 = '255,80,90';
       c.save(); c.translate(wn.x, 0);
       c.fillStyle = `rgba(${col},${(0.1 + 0.12 * k) * blink})`; c.fillRect(-w / 2, 0, w, VH);
       c.strokeStyle = `rgba(${col2},${0.7 * blink})`; c.lineWidth = 2; c.setLineDash([10, 8]);
