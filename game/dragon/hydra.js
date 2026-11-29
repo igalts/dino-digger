@@ -702,7 +702,7 @@ window.DinoHydra = (core) => {
         zap(h, 1 + lv, 2 + lv * 0.4);
       } else if (id === 'wind') {
         P.cool[id] += Math.max(0.5, 0.8 - lv * 0.06);
-        G.gusts.push({ x: h.x, y: h.y - 6, vy: -340, life: 0.9, w: 44 + lv * 10, dmg: 0.7 * lv, hit: new Set() });
+        G.gusts.push({ x: h.x, y: h.y - 6, vy: -340, life: 0.9, w: 44 + lv * 10 });
         sfx.tone(500, 0.18, 'sine', 0.012, 0, 260);
       } else if (id === 'star') {
         P.cool[id] += Math.max(0.35, 0.55 - lv * 0.04);
@@ -903,13 +903,8 @@ window.DinoHydra = (core) => {
     G.clouds = G.clouds.filter((cl) => cl.life > 0);
     for (const g of G.gusts) {
       g.life -= dt; g.y += g.vy * dt;
+      // the wind only clears enemy shots; it does no damage
       for (const b of G.bullets) if (Math.abs(b.x - g.x) < g.w / 2 && Math.abs(b.y - g.y) < 18) { b.dead = true; puff(b.x, b.y); }
-      for (const e of G.enemies) {
-        if (e.dead || e.t < 0 || g.hit.has(e)) continue;
-        if (Math.abs(e.x - g.x) < g.w / 2 + e.r && Math.abs(e.y - g.y) < 18 + e.r) { g.hit.add(e); e.push -= 26; hurt(e, g.dmg); }
-      }
-      const B = G.boss;
-      if (bossHittable() && !g.hit.has(B) && Math.abs(B.x - g.x) < g.w / 2 + B.r && Math.abs(B.y - g.y) < 18 + B.r * 0.8) { g.hit.add(B); hurtBoss(g.dmg); }
     }
     G.gusts = G.gusts.filter((g) => g.life > 0 && g.y > -30);
   }
