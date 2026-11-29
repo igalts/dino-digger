@@ -671,11 +671,16 @@ window.DinoHydra = (core) => {
   const lvOf = (id) => Math.min(5, (G.lv[id] || 1) + (G.boost > 0 ? 1 : 0));
   function shootHeads(dt) {
     const P = G.P, n = P.heads.length;
-    G.beam = null;
+    G.beam = null; G.lasers = [];
     P.heads.forEach((id, k) => {
       const lv = lvOf(id), h = headPos(P, k, n, G.t);
       P.open[id] = Math.max(0, (P.open[id] || 0) - dt * 6);
       if (id === 'ice') { iceBeam(h, lv, dt); P.open[id] = 0.8; return; }
+      if (id === 'laser') {
+        const angs = lv >= 4 ? [0, -0.16, 0.16] : lv >= 3 ? [-0.1, 0.1] : [0];
+        for (const a of angs) laser(h, h.a * 0.25 + a, lv, dt);
+        P.open[id] = 0.8; return;
+      }
       P.cool[id] = (P.cool[id] == null ? rand(0, 0.2) : P.cool[id]) - dt;
       if (P.cool[id] > 0) return;
       P.open[id] = 1;
@@ -725,27 +730,27 @@ window.DinoHydra = (core) => {
         const cnt = lv >= 4 ? 2 : 1;
         for (let i = 0; i < cnt; i++) S(h.x, h.y, h.a * 0.3 + (cnt > 1 ? (i - 0.5) * 0.4 : 0), 390, { bomb: true, fuse: 0.9, blast: 32 + lv * 7, dmg: 3 + lv * 1.2, r: 7, rot: 0 });
         sfx.tone(90, 0.16, 'sawtooth', 0.02, 0, 160);
-      } else if (id === 'laser') {
-        // an instant laser that goes through everything in its line
-        P.cool[id] += Math.max(0.36, 0.55 - lv * 0.04);
-        const angs = lv >= 4 ? [0, -0.16, 0.16] : lv >= 3 ? [-0.1, 0.1] : [0];
-        for (const a of angs) laser(h, h.a * 0.25 + a, lv);
-        sfx.tone(1800, 0.09, 'sawtooth', 0.018, 0, 900);
       } else if (id === 'void') {
         // a slow orb of dark energy: it hurts everything inside it and swallows enemy shots
         P.cool[id] += Math.max(1.1, 1.7 - lv * 0.12);
-        S(h.x, h.y, h.a * 0.2, 135, { orb: true, pierce: true, eat: true, dps: 4 + lv * 2, r: 11 + lv * 2.2, spin: 0 });
+        S(h.x, h.y, h.a * 0.2, 135, { orb: true, pierce: true, eat: true, dps: 7 + lv * 3, r: 11 + lv * 2.2, spin: 0 });
         sfx.tone(70, 0.4, 'sine', 0.05, 0, 140);
       }
     });
   }
-  function laser(h, a, lv) {
-    const wdt = 2.5 + lv * 0.8, dmg = 1.5 + lv * 0.55;
+  // A steady laser beam that goes through everything in its line.
+  function laser(h, a, lv, dt) {
+    const wdt = 2.5 + lv * 0.8, dps = (1.5 + lv * 0.55) / Math.max(0.36, 0.55 - lv * 0.04) * 1.4;
     const dx = Math.sin(a), dy = -Math.cos(a), L = 800;
     const inLine = (p, rr) => { const px = p.x - h.x, py = p.y - h.y; return px * dx + py * dy > 0 && Math.abs(px * dy - py * dx) < rr + wdt / 2; };
-    for (const e of G.enemies) if (!e.dead && e.t >= 0 && e.y > -10 && inLine(e, e.r)) { hurt(e, dmg); e.flash = 0.06; }
-    if (bossHittable() && inLine(G.boss, G.boss.r * 0.8)) hurtBoss(dmg * 1.2);
-    G.fx.push({ type: 'laser', x0: h.x, y0: h.y, x1: h.x + dx * L, y1: h.y + dy * L, w: wdt, t: 0.16, max: 0.16 });
+    const hits = [];
+    for (const e of G.enemies) if (!e.dead && e.t >= 0 && e.y > -10 && inLine(e, e.r)) { hurt(e, dps * dt, true); if (Math.random() < dt * 10) e.flash = 0.04; hits.push(e); }
+    if (bossHittable() && inLine(G.boss, G.boss.r * 0.8)) { hurtBoss(dps * dt * 1.2); hits.push(G.boss); }
+    for (const e of hits) if (Math.random() < dt * 14) {
+      const along = (e.x - h.x) * dx + (e.y - h.y) * dy, px = h.x + dx * along, py = h.y + dy * along;
+      G.particles.push({ x: px, y: py, vx: rand(-90, 90), vy: rand(-90, 60), life: 0.25, max: 0.25, color: Math.random() < 0.5 ? '#FFFFFF' : '#FF5A9A', size: rand(1.5, 3), glow: true });
+    }
+    G.lasers.push({ x0: h.x, y0: h.y, x1: h.x + dx * L, y1: h.y + dy * L, w: wdt });
   }
   // A razor leaf's path: out and back in a loop.
   function leafMove(s) {
@@ -758,20 +763,34 @@ window.DinoHydra = (core) => {
   function pierceHit(s, dt) {
     const r = s.r;
     s.bcd = (s.bcd || 0) - dt;
+    if (s.dps) s.drain = [];
     for (const e of G.enemies) {
       if (e.dead || e.t < 0) continue;
       if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (e.r + r) ** 2) {
-        if (s.dps) { hurt(e, s.dps * dt, true); if (Math.random() < dt * 8) e.flash = 0.04; }
+        if (s.dps) { hurt(e, s.dps * dt, true); drainFx(s, e, dt); }
         else if (s.rehit) { const last = s.hit.get(e); if (last == null || s.t - last >= s.rehit) { s.hit.set(e, s.t); hurt(e, s.dmg); e.flash = 0.05; sparkHit(s); } }
         else if (!s.hit.has(e)) { s.hit.add(e); hurt(e, s.dmg); sparkHit(s); }
       }
     }
     const B = G.boss;
     if (bossHittable() && Math.abs(s.x - B.x) < B.r + r && Math.abs(s.y - B.y) < B.r * 0.85 + r) {
-      if (s.dps) hurtBoss(s.dps * dt);
+      if (s.dps) { hurtBoss(s.dps * dt * 1.6); drainFx(s, { x: clamp(s.x, B.x - B.r * 0.7, B.x + B.r * 0.7), y: clamp(s.y, B.y - B.r * 0.5, B.y + B.r * 0.5) }, dt); }
       else if (s.bcd <= 0) { s.bcd = s.rehit ? 0.2 : 0.3; hurtBoss(s.dmg * (s.rehit ? 1.1 : 1)); sparkHit(s); }
     }
-    if (s.eat) for (const b of G.bullets) if (!b.dead && dist(b, s) < r + 5) { b.dead = true; puff(b.x, b.y); }
+    if (s.eat) for (const b of G.bullets) if (!b.dead && dist(b, s) < r + 5) {
+      b.dead = true; s.gulp = 0.25;
+      for (let i = 0; i < 6; i++) G.particles.push({ x: b.x, y: b.y, vx: (s.x - b.x) * 4 + rand(-40, 40), vy: (s.y - b.y) * 4 + rand(-40, 40), life: 0.25, max: 0.25, color: i % 2 ? '#E8A8FF' : '#A040FF', size: rand(1.5, 3), glow: true });
+    }
+    if (s.gulp > 0) s.gulp -= dt;
+  }
+  // The energy orb drains what it touches: purple sparks get pulled from the target into the orb.
+  function drainFx(s, e, dt) {
+    s.drain.push(e);
+    if (e.flash != null || e.hp != null) e.flash = Math.max(e.flash || 0, 0.03);
+    if (Math.random() < dt * 30) {
+      const a = rand(0, TAU), rr = rand(4, 12), x = e.x + Math.cos(a) * rr, y = e.y + Math.sin(a) * rr;
+      G.particles.push({ x, y, vx: (s.x - x) * 3, vy: (s.y - y) * 3, life: 0.3, max: 0.3, color: Math.random() < 0.5 ? '#F0C0FF' : '#B050FF', size: rand(2, 3.5), glow: true });
+    }
   }
   function blowBomb(s) {
     s.dead = true;
@@ -1320,7 +1339,7 @@ window.DinoHydra = (core) => {
     if (G.state === 'dying' || G.state === 'lost') {
       const P = G.P;
       P.dead += dt; P.y += dt * 140 * P.dead; P.ty = P.y;
-      G.beam = null;
+      G.beam = null; G.lasers = [];
       updateEnemies(dt); updateBullets(dt); updateShots(dt);
       return;
     }
@@ -1362,7 +1381,7 @@ window.DinoHydra = (core) => {
   const CONFETTI = ['#FFD23F', '#FFB020', '#FFFFFF', '#8A6CFF', '#7FD4FF'];
   function win() {
     if (G.state === 'won') return;
-    G.state = 'won'; G.winT = 0; G.beam = null;
+    G.state = 'won'; G.winT = 0; G.beam = null; G.lasers = [];
     for (const b of G.bullets) puff(b.x, b.y);
     G.bullets = [];
     for (const e of G.enemies) boom(e.x, e.y, e.r * 0.6);
@@ -1703,8 +1722,21 @@ window.DinoHydra = (core) => {
         c.beginPath(); c.arc(s.x, s.y, s.r * 2.4, 0, TAU); c.fillStyle = 'rgba(255,100,20,.28)'; c.fill();
         for (let i = 1; i <= 3; i++) { c.beginPath(); c.arc(s.x - s.vx * 0.02 * i, s.y - s.vy * 0.02 * i, s.r * (1 - i * 0.22), 0, TAU); c.fillStyle = `rgba(255,${80 + i * 30},20,${0.4 - i * 0.1})`; c.fill(); }
       } else if (s.id === 'void') {
-        const r = s.r;
-        c.beginPath(); c.arc(s.x, s.y, r * 1.9, 0, TAU); c.fillStyle = 'rgba(170,60,255,.18)'; c.fill();
+        const r = s.r, busy = s.drain && s.drain.length;
+        // purple tendrils to everything it's draining
+        if (busy) {
+          c.lineCap = 'round';
+          for (const e of s.drain) {
+            const mx = (s.x + e.x) / 2 + Math.sin(G.t * 30 + e.x) * 8, my = (s.y + e.y) / 2 + Math.cos(G.t * 27 + e.y) * 8;
+            c.beginPath(); c.moveTo(s.x, s.y); c.quadraticCurveTo(mx, my, e.x, e.y);
+            c.strokeStyle = 'rgba(190,80,255,.55)'; c.lineWidth = 6; c.stroke();
+            c.strokeStyle = 'rgba(250,220,255,.9)'; c.lineWidth = 2; c.stroke();
+            c.beginPath(); c.arc(e.x, e.y, 9 + Math.sin(G.t * 25) * 3, 0, TAU); c.fillStyle = 'rgba(190,80,255,.35)'; c.fill();
+          }
+        }
+        const pulse = busy ? 1.3 + 0.25 * Math.sin(G.t * 30) : 1;
+        c.beginPath(); c.arc(s.x, s.y, r * 1.9 * pulse, 0, TAU); c.fillStyle = busy ? 'rgba(190,70,255,.32)' : 'rgba(170,60,255,.18)'; c.fill();
+        if (s.gulp > 0) { c.beginPath(); c.arc(s.x, s.y, r * (1.2 + (0.25 - s.gulp) * 6), 0, TAU); c.strokeStyle = `rgba(240,200,255,${s.gulp * 3})`; c.lineWidth = 3; c.stroke(); }
         c.strokeStyle = 'rgba(220,150,255,.75)'; c.lineWidth = 2;
         for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(s.x, s.y, r * (1.05 + i * 0.22), s.spin + i * 2, s.spin + i * 2 + 2.2); c.stroke(); }
       } else if (s.id === 'leaf') {
@@ -1783,6 +1815,16 @@ window.DinoHydra = (core) => {
       c.beginPath(); c.arc(f.x, f.y, f.r * (1 - k * 0.5) * 0.7, 0, TAU); c.fillStyle = `rgba(255,170,60,${0.6 * k})`; c.fill();
       c.restore();
       c.beginPath(); c.arc(f.x, f.y, f.r * (1.2 - k), 0, TAU); c.strokeStyle = `rgba(255,230,180,${k})`; c.lineWidth = 5 * k + 1; c.stroke();
+    }
+    for (const f of G.lasers || []) {
+      const fl = 0.85 + 0.15 * Math.sin(G.t * 45 + f.x0);
+      c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(f.x0, f.y0); c.lineTo(f.x1, f.y1);
+      c.strokeStyle = `rgba(255,40,100,${0.2 * fl})`; c.lineWidth = f.w * 2.4; c.stroke();
+      c.strokeStyle = `rgba(255,90,140,${0.7 * fl})`; c.lineWidth = f.w * 0.75; c.stroke();
+      c.strokeStyle = 'rgba(255,240,245,.95)'; c.lineWidth = Math.max(1, f.w * 0.32); c.stroke();
+      c.beginPath(); c.arc(f.x0, f.y0, f.w * 0.9 * fl + 2, 0, TAU); c.fillStyle = 'rgba(255,150,190,.8)'; c.fill();
+      c.restore();
     }
     for (const f of G.fx) {
       const k = f.t / f.max;
@@ -2901,11 +2943,16 @@ window.DinoHydra = (core) => {
   // The lair's little show: the same shots as in the game, flying up out of the picture.
   function lairFire(heads, dt, top) {
     const L = lair, n = heads.length;
-    L.beam = null;
+    L.beam = null; L.lasers = [];
     heads.forEach((id, k) => {
       if ((L.grow[id] ?? 1) < 1) return;
       const lv = heroLevel(id), h = headPos(L.P, k, n, L.t);
       if (id === 'ice') { L.beam = { x: h.x, y0: h.y, y1: top, w: 3 + lv * 1.2, hit: false }; return; }
+      if (id === 'laser') {
+        const angs = lv >= 4 ? [0, -0.16, 0.16] : lv >= 3 ? [-0.1, 0.1] : [0];
+        for (const a of angs) { const aa = h.a * 0.25 + a; L.lasers.push({ x0: h.x, y0: h.y, x1: h.x + Math.sin(aa) * 300, y1: h.y - Math.cos(aa) * 300, w: 2 + lv * 0.8 }); }
+        return;
+      }
       L.cool[id] = (L.cool[id] ?? rand(0, 0.4)) - dt;
       if (L.cool[id] > 0) return;
       L.pop[id] = false;
@@ -2941,10 +2988,6 @@ window.DinoHydra = (core) => {
       } else if (id === 'magma') {
         L.cool[id] += 1.0;
         S(h.x, h.y, h.a * 0.3, 150, { bomb: true, fuse: 0.5, blast: 14 + lv * 3, r: 6, rot: 0 });
-      } else if (id === 'laser') {
-        L.cool[id] += 0.6;
-        const angs = lv >= 4 ? [0, -0.16, 0.16] : lv >= 3 ? [-0.1, 0.1] : [0];
-        for (const a of angs) { const aa = h.a * 0.25 + a; L.fx.push({ type: 'laser', x0: h.x, y0: h.y, x1: h.x + Math.sin(aa) * 300, y1: h.y - Math.cos(aa) * 300, w: 2 + lv * 0.8, t: 0.16, max: 0.16 }); }
       } else if (id === 'void') {
         L.cool[id] += 1.8;
         S(h.x, h.y, h.a * 0.2, 55, { orb: true, r: 8 + lv * 1.5, spin: 0 });
