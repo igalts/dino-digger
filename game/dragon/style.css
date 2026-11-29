@@ -622,3 +622,33 @@ img { -webkit-user-drag: none; }
 }
 .slot-hint { flex-basis: 100%; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); min-height: 0; }
 .slot-hint:empty { display: none; }
+
+/* ---------- Head picker polish ---------- */
+#title .chars { gap: 7px; }
+.char.head { transition: transform .15s, box-shadow .15s; }
+.char.head:active { transform: scale(.9); }
+.char.head img { transition: transform .2s; }
+.char.head.sel img { animation: headBob 2.4s ease-in-out infinite; }
+@keyframes headBob { 50% { transform: translateY(-2px) rotate(-3deg); } }
+.char.head.shown { outline: none; box-shadow: 0 0 0 2px #0A0C1A, 0 0 0 4px #fff, 0 0 16px color-mix(in srgb, var(--hc) 70%, transparent); }
+.char .mark { top: 3px; left: 3px; width: 15px; height: 15px; font-size: 10px; border-width: 1px; }
+.char .mark.on { font-size: 10px; box-shadow: 0 0 6px var(--hc); }
+.char .mark.add { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: rgba(255,255,255,.8); }
+.char.head.locked { background: #070814; border: 1.5px dashed rgba(255,255,255,.14); }
+.char.head.locked img { filter: brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.55)); opacity: .55; }
+.char .lock { top: auto; bottom: 3px; left: 0; right: 0; transform: none; flex-direction: row; justify-content: center; gap: 2px;
+  font-family: var(--display); font-size: 11px; color: var(--muted); }
+.slot-x { top: -4px; right: -4px; width: 18px; height: 18px; font-size: 10px; background: #2A1420; border-color: rgba(255,140,160,.7); }
+.slot:not(.full) span { animation: plusPulse 1.6s ease-in-out infinite; }
+@keyframes plusPulse { 50% { opacity: .35; transform: scale(.85); } }
+.perk { flex-direction: column; gap: 1px; padding: 5px 14px; min-height: 48px; width: min(100%, 360px); border-color: color-mix(in srgb, var(--hc, #888) 45%, transparent); }
+.perk .p1 { display: flex; align-items: center; justify-content: center; gap: 4px 8px; flex-wrap: wrap; }
+.perk .p2 { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.test-lv { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 14px; color: #FFD23F; }
+.test-lv button { width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid #FFD23F; background: rgba(255,210,63,.15); color: #FFD23F; font: 800 16px/1 var(--body); padding: 0; }
+#title.testing .lair::before { content: "🧪 מצב בדיקה"; position: absolute; top: 8px; right: 10px; z-index: 2; font: 800 12px var(--body);
+  color: #FFD23F; background: rgba(40,30,0,.8); border: 1px solid #FFD23F; border-radius: 8px; padding: 2px 8px; }
+#titleLogo { cursor: default; user-select: none; -webkit-user-select: none; }
+@media (max-height: 620px) { .perk { min-height: 40px; } .perk .p2 { font-size: 11.5px; } }
+.slot-hint.note { color: #FFE07A; animation: noteIn .35s ease-out; }
+@keyframes noteIn { from { transform: scale(1.15); opacity: 0; } }

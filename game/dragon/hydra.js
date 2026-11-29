@@ -33,7 +33,7 @@ window.DinoHydra = (core) => {
     earth:  { name: 'ראש האדמה',  c: '#B07A3E', dark: '#5A3A18', glow: '#FFD08A', perk: 'מטח סלעים מטווח קרוב',
               lv: ['4 סלעים', '5 סלעים', '6 סלעים כבדים', '7 סלעים כבדים'] },
     leaf:   { name: 'ראש העלים',  c: '#A8E04A', dark: '#3E6A12', glow: '#E8FF9A', perk: 'עלי תער שחוזרים כמו בומרנג',
-              lv: ['עלה תער', 'עלה חד יותר', 'שני עלים', 'שלושה עלים'] },
+              lv: ['שני עלי תער', 'עלים חדים יותר', 'שלושה עלים', 'ארבעה עלים'] },
     magma:  { name: 'ראש המגמה',  c: '#FF8A1A', dark: '#7A2A00', glow: '#FFE07A', perk: 'פצצות לבה שמתפוצצות',
               lv: ['פצצת לבה', 'פיצוץ גדול יותר', 'פצצות חזקות', 'שתי פצצות'] },
     laser:  { name: 'ראש הלייזר', c: '#FF2E6A', dark: '#7A0A2A', glow: '#FFC0D0', perk: 'לייזר שעובר דרך כל האויבים',
@@ -53,7 +53,11 @@ window.DinoHydra = (core) => {
   };
   const SPECIAL_ORDER = ['roar', 'shield', 'freeze', 'meteor'];
   const BODY = { c: '#3B2F5C', plate: '#5A4A86', bone: '#E6DCC4' };
-  const heroLevel = (id) => clamp((rec().lv || {})[id] || 1, 1, MAX_SHOP_LV);
+  // Test mode (tap the title 5 times): every head and every world is open, and head levels can be set freely (kept apart from the real levels).
+  const TEST_KEY = 'monsterHeads.test';
+  const test = (() => { try { return JSON.parse(localStorage.getItem(TEST_KEY)) || null; } catch (e) { return null; } })() || { on: false, lv: {} };
+  const saveTest = () => { try { localStorage.setItem(TEST_KEY, JSON.stringify(test)); } catch (e) { /* ignore */ } };
+  const heroLevel = (id) => clamp((test.on ? test.lv[id] || MAX_SHOP_LV : (rec().lv || {})[id]) || 1, 1, MAX_SHOP_LV);
 
   // ---------- Worlds and levels ----------
   // len: seconds of enemy waves in the level. Boss levels have a short way in, then the boss.
@@ -263,7 +267,7 @@ window.DinoHydra = (core) => {
   const MAP = { banner: (w) => `assets/hworld-${w + 1}.svg`, boss: bossURL };
   // The prize of a world is a new head.
   const prize = (id) => ({ src: headURL(id), title: `${HEADS[id].name} גדל!`, line: HEADS[id].perk });
-  const headsList = () => HEAD_ORDER.filter((h) => h === 'fire' || rec().unlocked.includes(h));
+  const headsList = () => HEAD_ORDER.filter((h) => h === 'fire' || test.on || rec().unlocked.includes(h));
   // The heads you take along: the ones you've grown and switched on (at least one).
   const MAX_HEADS = 3;
   // r.active is where each head sits on the monster (r.active[k] is neck k); r.picks remembers the order they were picked in,
@@ -368,7 +372,7 @@ window.DinoHydra = (core) => {
       ch: { src: heroURL(heads) },
       hp: 100, maxHp: 100, score: 0, coins: 0, kills: 0, spawned: 0,
       state: 'ready', readyT: boss ? 3.2 : 2.4, t: 0, playT: 0, st: 0, shownSec: -1, ev: 0,
-      P: { x: VW / 2, y: VH + 80, tx: VW / 2, ty: VH - 120, inv: 0, cool: {}, open: {}, heads, dead: 0 },
+      P: { x: VW / 2, y: VH + 80, tx: VW / 2, ty: VH - 120, inv: 0, cool: {}, open: {}, heads, dead: 0, goo: 0 },
       lv: Object.fromEntries(heads.map((id) => [id, heroLevel(id)])), boost: 0,
       scorch: [], enemies: [], rocks: [], rockWarn: [], rockT: 6, shots: [], bullets: [], fx: [], pickups: [], particles: [], gusts: [], clouds: [], beam: null, meteors: [],
       motes: [], scroll: 0, special, charge: 0, roarFx: 0, shieldT: 0, freezeT: 0, meteorT: 0,
@@ -707,12 +711,12 @@ window.DinoHydra = (core) => {
         sfx.tone(110, 0.1, 'square', 0.025, 0, 70);
       } else if (id === 'leaf') {
         // razor leaves fly out in a curve and come back, cutting everything on the way
-        P.cool[id] += 0.75;
-        const cnt = lv >= 4 ? 3 : lv >= 3 ? 2 : 1;
+        P.cool[id] += 0.7;
+        const cnt = lv >= 4 ? 4 : lv >= 3 ? 3 : 2;
         for (let i = 0; i < cnt; i++) {
           const side = (G.leafSide = -(G.leafSide || 1));
-          G.shots.push({ id, leaf: true, pierce: true, hit: new Set(), ox: h.x, oy: h.y, x: h.x, y: h.y, a: h.a * 0.4 + (i - (cnt - 1) / 2) * 0.35, side,
-            R: 230 + lv * 20, dur: 1.2, t: 0, dmg: 1.3 + lv * 0.35, r: 9, vx: 0, vy: 0 });
+          G.shots.push({ id, leaf: true, pierce: true, rehit: 0.2, hit: new Map(), ox: h.x, oy: h.y, x: h.x, y: h.y, a: h.a * 0.4 + (i - (cnt - 1) / 2) * 0.32, side,
+            R: 240 + lv * 20, dur: 1.15, t: 0, dmg: 1.9 + lv * 0.45, r: 13, vx: 0, vy: 0 });
         }
         sfx.tone(900, 0.12, 'triangle', 0.02, 0, 500);
       } else if (id === 'magma') {
@@ -758,13 +762,14 @@ window.DinoHydra = (core) => {
       if (e.dead || e.t < 0) continue;
       if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (e.r + r) ** 2) {
         if (s.dps) { hurt(e, s.dps * dt, true); if (Math.random() < dt * 8) e.flash = 0.04; }
+        else if (s.rehit) { const last = s.hit.get(e); if (last == null || s.t - last >= s.rehit) { s.hit.set(e, s.t); hurt(e, s.dmg); e.flash = 0.05; sparkHit(s); } }
         else if (!s.hit.has(e)) { s.hit.add(e); hurt(e, s.dmg); sparkHit(s); }
       }
     }
     const B = G.boss;
     if (bossHittable() && Math.abs(s.x - B.x) < B.r + r && Math.abs(s.y - B.y) < B.r * 0.85 + r) {
       if (s.dps) hurtBoss(s.dps * dt);
-      else if (s.bcd <= 0) { s.bcd = 0.3; hurtBoss(s.dmg); sparkHit(s); }
+      else if (s.bcd <= 0) { s.bcd = s.rehit ? 0.2 : 0.3; hurtBoss(s.dmg * (s.rehit ? 1.1 : 1)); sparkHit(s); }
     }
     if (s.eat) for (const b of G.bullets) if (!b.dead && dist(b, s) < r + 5) { b.dead = true; puff(b.x, b.y); }
   }
@@ -927,38 +932,83 @@ window.DinoHydra = (core) => {
     if (P.inv > 0) P.inv -= dt;
     if (G.state === 'play') {
       const vx = (held.right ? 1 : 0) - (held.left ? 1 : 0), vy = (held.down ? 1 : 0) - (held.up ? 1 : 0);
-      if (vx || vy) { const m = Math.hypot(vx, vy); P.tx += vx / m * 270 * dt; P.ty += vy / m * 270 * dt; }
+      const slow = P.goo > 0 ? 0.45 : 1;
+      if (vx || vy) { const m = Math.hypot(vx, vy); P.tx += vx / m * 270 * slow * dt; P.ty += vy / m * 270 * slow * dt; }
       P.tx = clamp(P.tx, 22, VW - 30); P.ty = clamp(P.ty, VH * 0.3, VH - 40);
     }
-    const k = Math.min(1, dt * 20);
+    const k = Math.min(1, dt * (P.goo > 0 ? 3.5 : 20));
     P.x += (P.tx - P.x) * k; P.y += (P.ty - P.y) * k;
   }
 
-  // ---------- Things to avoid: a few slow floating hazards, a different kind in every world ----------
-  // They can't be destroyed; our shots break on them (the beam, lightning and wind pass by).
+  // ---------- Things to avoid: hazards that can't be destroyed ----------
+  // Every world adds a new kind: mines, saw blades, sticky slime, a spiked ball that chases you, a laser fence with a gap.
+  // Our shots break on the solid ones (the beam, lightning, wind, leaves and energy orbs pass by).
+  const HAZARDS = ['mine', 'saw', 'goo', 'chaser', 'fence'];
+  function pickHazard() {
+    const n = G.bossFight ? Math.min(3, G.w + 1) : Math.min(HAZARDS.length, G.w + 2);
+    const pool = HAZARDS.slice(0, Math.max(1, n));
+    let kind = pool[Math.floor(Math.random() * pool.length)];
+    if (kind === G.lastHaz && pool.length > 1 && Math.random() < 0.6) kind = pool[Math.floor(Math.random() * pool.length)];
+    return (G.lastHaz = kind);
+  }
+  function warnHazard() {
+    const kind = pickHazard();
+    const wn = { kind, x: rand(40, VW - 50), t: 1.4, max: 1.4 };
+    if (kind === 'saw') { wn.side = Math.random() < 0.5 ? -1 : 1; wn.x = wn.side < 0 ? 30 : VW - 30; wn.t = wn.max = 1.1; }
+    if (kind === 'chaser') wn.x = clamp(G.P.x + rand(-60, 60), 40, VW - 40);
+    if (kind === 'fence') { wn.gw = 96 - Math.min(20, dw(G.w) * 2); wn.x = rand(30 + wn.gw / 2, VW - 30 - wn.gw / 2); wn.t = wn.max = 1.6; }
+    G.rockWarn.push(wn);
+    sfx.tone(880, 0.08, 'square', 0.025); sfx.tone(880, 0.08, 'square', 0.025, 0.16);
+  }
+  function spawnHazard(wn) {
+    const sp = dw(G.w) * 12, base = { kind: wn.kind, x: wn.x, y: -40, vx: 0, vy: 210 + sp, r: 22, rot: 0, spin: 3 * (Math.random() < 0.5 ? -1 : 1), t: 0 };
+    if (wn.kind === 'saw') Object.assign(base, { r: 17, y: -24, vx: -wn.side * (120 + sp * 0.6), vy: 150 + sp * 0.6, spin: 14 * -wn.side });
+    if (wn.kind === 'goo') Object.assign(base, { r: 18, vy: 170 + sp, spin: 0 });
+    if (wn.kind === 'chaser') Object.assign(base, { r: 19, vy: 90, chase: 4.5, spd: 135 + sp * 0.5 });
+    if (wn.kind === 'fence') Object.assign(base, { x: VW / 2, y: -10, gx: wn.x, gw: wn.gw, vy: 105 + sp * 0.5, r: 8, spin: 0 });
+    G.rocks.push(base);
+    sfx.tone(wn.kind === 'saw' ? 600 : wn.kind === 'goo' ? 110 : 160, 0.5, wn.kind === 'goo' ? 'sine' : 'sawtooth', 0.04, 0, wn.kind === 'saw' ? 900 : 60);
+  }
+  // Is the monster touching this hazard?
+  function hazardTouch(k, P) {
+    if (k.kind === 'fence') return Math.abs(P.y - k.y) < 16 && Math.abs(P.x - k.gx) > k.gw / 2 - 8;
+    return dist(k, P) < k.r * 0.85 + 8;
+  }
   function updateRocks(dt) {
-    const ts = frozen() ? 0 : 1;
+    const ts = frozen() ? 0 : 1, P = G.P;
     if (!G.ending) {
       G.rockT -= dt * ts;
-      if (G.rockT <= 0) {
-        G.rockT = (G.bossFight ? 11 : 7.5) - dw(G.w) * 0.5 + rand(0, 3);
-        G.rockWarn.push({ x: rand(40, VW - 50), t: 1.4, max: 1.4 });
-        sfx.tone(880, 0.08, 'square', 0.025); sfx.tone(880, 0.08, 'square', 0.025, 0.16);
-      }
+      if (G.rockT <= 0) { G.rockT = (G.bossFight ? 10 : 6.5) - dw(G.w) * 0.45 + rand(0, 2.8); warnHazard(); }
     }
-    for (const wn of G.rockWarn) {
-      wn.t -= dt * ts;
-      if (wn.t <= 0) { wn.dead = true; G.rocks.push({ x: wn.x, y: -40, vx: 0, vy: 210 + dw(G.w) * 12, r: 22, rot: 0, spin: 3 * (Math.random() < 0.5 ? -1 : 1), t: 0 }); sfx.tone(160, 0.5, 'sawtooth', 0.04, 0, 60); }
-    }
+    for (const wn of G.rockWarn) { wn.t -= dt * ts; if (wn.t <= 0) { wn.dead = true; spawnHazard(wn); } }
     G.rockWarn = G.rockWarn.filter((wn) => !wn.dead);
-    const P = G.P;
+    if (P.goo > 0) P.goo -= dt;
     for (const k of G.rocks) {
-      k.t += dt; k.x += k.vx * dt * ts; k.y += k.vy * dt * ts; k.rot += k.spin * dt * ts;
-      if (k.y > VH + 40) k.dead = true;
-      if (G.state === 'play' && !k.hitIt && dist(k, P) < k.r * 0.85 + 8) { hit(25); k.hitIt = true; }
+      k.t += dt;
+      if (k.kind === 'chaser' && k.chase > 0) {
+        // it hunts you for a few seconds, then gives up and drops away
+        k.chase -= dt * ts;
+        const a = Math.atan2(P.y - k.y, P.x - k.x), want = k.y < 60 ? 0.6 : 1;
+        k.vx += (Math.cos(a) * k.spd - k.vx) * Math.min(1, dt * 2.2 * want); k.vy += (Math.sin(a) * k.spd - k.vy) * Math.min(1, dt * 2.2 * want);
+        if (k.chase <= 0) { k.vy = Math.max(k.vy, 0) + 260; k.vx *= 0.5; }
+      }
+      k.x += k.vx * dt * ts; k.y += k.vy * dt * ts; k.rot += k.spin * dt * ts;
+      if (k.kind === 'saw') { if (k.x < k.r && k.vx < 0) k.vx = -k.vx; if (k.x > VW - k.r && k.vx > 0) k.vx = -k.vx; }
+      if (k.y > VH + 40 || (k.kind === 'chaser' && k.t > 14)) k.dead = true;
+      if (G.state === 'play' && !k.hitIt && hazardTouch(k, P)) {
+        if (k.kind === 'goo') {
+          // sticky slime: it splats on the monster and slows it down
+          k.dead = true; P.goo = 2.6; G.hp = Math.max(1, G.hp - 6 * G.help); core.buildLives();
+          floatText(P.x + 20, P.y - 34, 'נדבקת!', '#9BFF5A');
+          for (let i = 0; i < 14; i++) G.particles.push({ x: k.x, y: k.y, vx: rand(-130, 130), vy: rand(-130, 60), life: 0.5, max: 0.5, color: i % 2 ? '#9BFF5A' : '#3FA51E', size: rand(2.5, 4.5), drag: true });
+          sfx.tone(90, 0.3, 'sine', 0.06, 0, 50);
+        } else { hit(k.kind === 'fence' ? 20 : k.kind === 'saw' ? 20 : 25); k.hitIt = true; }
+      }
+      if (k.kind === 'fence') continue; // shots fly through the fence
       for (const s of G.shots) {
-        if (!s.dead && (s.x - k.x) ** 2 + (s.y - k.y) ** 2 < (k.r + (s.r || 5)) ** 2) {
+        if (!s.dead && !s.leaf && !s.orb && (s.x - k.x) ** 2 + (s.y - k.y) ** 2 < (k.r + (s.r || 5)) ** 2) {
           if (s.glob) popGlob(s);
+          else if (s.bomb) blowBomb(s);
           else {
             s.dead = true;
             for (let i = 0; i < 3; i++) G.particles.push({ x: s.x, y: s.y, vx: rand(-120, 120), vy: rand(20, 120), life: 0.25, max: 0.25, color: '#FFFFFF', size: rand(1.2, 2.2), glow: true });
@@ -970,8 +1020,15 @@ window.DinoHydra = (core) => {
     }
     G.rocks = G.rocks.filter((k) => !k.dead);
   }
-  // A mine: a big glowing spiked ball with a yellow-and-black warning ring. It can't be destroyed.
   function drawRock(c, k) {
+    if (k.kind === 'saw') return drawSaw(c, k);
+    if (k.kind === 'goo') return drawGoo(c, k);
+    if (k.kind === 'chaser') return drawChaser(c, k);
+    if (k.kind === 'fence') return drawFence(c, k);
+    drawMine(c, k);
+  }
+  // A mine: a big glowing spiked ball with a yellow-and-black warning ring.
+  function drawMine(c, k) {
     const r = k.r, pulse = 0.5 + 0.5 * Math.sin(k.t * 10);
     c.save(); c.translate(k.x, k.y);
     // a streak behind it, and a hot glow
@@ -998,15 +1055,137 @@ window.DinoHydra = (core) => {
     c.beginPath(); c.arc(0, 0, r * 0.16, 0, TAU); c.fillStyle = '#FFFFFF'; c.fill(); c.restore();
     c.restore();
   }
-  // Before a mine comes: its lane down the screen flashes red, with arrows running down it.
+  // A saw blade: a fast spinning steel disc that bounces off the sides of the screen.
+  function drawSaw(c, k) {
+    const r = k.r;
+    c.save(); c.translate(k.x, k.y);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    c.beginPath(); c.arc(0, 0, r * 1.7, 0, TAU); c.fillStyle = 'rgba(120,220,255,.18)'; c.fill();
+    c.restore();
+    c.rotate(k.rot);
+    c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 2;
+    c.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const a0 = i / 12 * TAU, a1 = (i + 0.55) / 12 * TAU;
+      c.lineTo(Math.cos(a0) * r * 0.82, Math.sin(a0) * r * 0.82); c.lineTo(Math.cos(a1) * r * 1.28, Math.sin(a1) * r * 1.28);
+    }
+    c.closePath(); c.fillStyle = '#C9D6E4'; c.fill(); c.stroke();
+    c.beginPath(); c.arc(0, 0, r * 0.72, 0, TAU); c.fillStyle = '#8FA2B8'; c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, 0, r * 0.55, -0.4, 1.2); c.stroke();
+    c.beginPath(); c.arc(0, 0, r * 0.26, 0, TAU); c.fillStyle = '#E2322E'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+    c.restore();
+  }
+  // Sticky slime: a wobbly green blob. If it touches you it sticks and slows you down.
+  function drawGoo(c, k) {
+    const r = k.r, w = Math.sin(k.t * 9) * 0.12;
+    c.save(); c.translate(k.x, k.y);
+    for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(Math.sin(k.t * 4 + i) * 5, -r - 6 - i * 9, 4 - i, 0, TAU); c.fillStyle = 'rgba(140,255,80,.55)'; c.fill(); }
+    c.scale(1 + w, 1 - w);
+    c.beginPath();
+    for (let i = 0; i <= 10; i++) { const a = i / 10 * TAU, rr = r * (1 + 0.12 * Math.sin(a * 3 + k.t * 6)); i ? c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath(); c.fillStyle = '#5BD62A'; c.fill(); c.lineWidth = 2.2; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+    c.beginPath(); c.ellipse(-r * 0.35, -r * 0.4, r * 0.28, r * 0.16, -0.5, 0, TAU); c.fillStyle = 'rgba(230,255,200,.8)'; c.fill();
+    // a grumpy face
+    for (const sx of [-1, 1]) { c.beginPath(); c.arc(sx * r * 0.32, -r * 0.02, r * 0.17, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.beginPath(); c.arc(sx * r * 0.3, r * 0.03, r * 0.08, 0, TAU); c.fillStyle = INK; c.fill(); }
+    c.beginPath(); c.arc(0, r * 0.48, r * 0.22, Math.PI * 1.15, Math.PI * 1.85); c.lineWidth = 2; c.stroke();
+    c.restore();
+  }
+  // A chaser: a purple spiked ball with an angry eye that follows you for a few seconds.
+  function drawChaser(c, k) {
+    const r = k.r, hunting = k.chase > 0, pulse = 0.5 + 0.5 * Math.sin(k.t * 12);
+    c.save(); c.translate(k.x, k.y);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    c.beginPath(); c.arc(0, 0, r * (1.7 + pulse * 0.3), 0, TAU); c.fillStyle = hunting ? 'rgba(200,60,255,.25)' : 'rgba(200,60,255,.12)'; c.fill();
+    c.restore();
+    c.save(); c.rotate(k.t * 2);
+    c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 2;
+    for (let i = 0; i < 10; i++) {
+      c.save(); c.rotate(i / 10 * TAU);
+      c.beginPath(); c.moveTo(-r * 0.25, -r * 0.85); c.lineTo(0, -r * 1.42); c.lineTo(r * 0.25, -r * 0.85); c.closePath();
+      c.fillStyle = '#E8C8FF'; c.fill(); c.stroke(); c.restore();
+    }
+    c.restore();
+    c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fillStyle = '#7A2BC0'; c.fill(); c.lineWidth = 2.2; c.strokeStyle = INK; c.stroke();
+    // its eye looks at the monster
+    const a = Math.atan2(G.P.y - k.y, G.P.x - k.x);
+    c.beginPath(); c.arc(0, 0, r * 0.55, 0, TAU); c.fillStyle = '#FFF4C8'; c.fill(); c.lineWidth = 1.6; c.stroke();
+    c.beginPath(); c.arc(Math.cos(a) * r * 0.24, Math.sin(a) * r * 0.24, r * 0.26, 0, TAU); c.fillStyle = hunting ? '#FF2E4A' : '#601020'; c.fill();
+    c.beginPath(); c.moveTo(-r * 0.6, -r * 0.62); c.lineTo(r * 0.6, -r * 0.4); c.lineWidth = 3; c.stroke();
+    c.restore();
+  }
+  // A laser fence across the screen, with one gap to fly through.
+  function drawFence(c, k) {
+    const y = k.y, g0 = k.gx - k.gw / 2, g1 = k.gx + k.gw / 2, fl = 0.75 + 0.25 * Math.sin(k.t * 30);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (const [x0, x1] of [[0, g0], [g1, VW]]) {
+      if (x1 - x0 < 2) continue;
+      c.fillStyle = `rgba(255,40,90,${0.25 * fl})`; c.fillRect(x0, y - 9, x1 - x0, 18);
+      c.fillStyle = `rgba(255,90,140,${0.7 * fl})`; c.fillRect(x0, y - 4, x1 - x0, 8);
+      c.fillStyle = 'rgba(255,240,250,.95)'; c.fillRect(x0, y - 1.5, x1 - x0, 3);
+    }
+    c.restore();
+    // the posts at the edges of the gap
+    c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 2;
+    for (const x of [g0, g1]) {
+      c.beginPath(); c.roundRect(x - 6, y - 11, 12, 22, 4); c.fillStyle = '#3A3F5C'; c.fill(); c.stroke();
+      c.beginPath(); c.arc(x, y, 3.5, 0, TAU); c.fillStyle = '#FF5A8A'; c.fill();
+    }
+    // green arrows show the way through
+    c.strokeStyle = `rgba(120,255,150,${0.5 + 0.4 * Math.sin(k.t * 8)})`; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(k.gx - 8, y - 6); c.lineTo(k.gx, y + 3); c.lineTo(k.gx + 8, y - 6); c.stroke();
+  }
+  // Slime stuck on the monster while it's slowed down.
+  function drawGooOn(c, P) {
+    const k = Math.min(1, P.goo / 0.6);
+    c.save(); c.globalAlpha = k;
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05 + 0.4, rr = 16 + (i % 3) * 5;
+      const x = P.x + Math.cos(a) * rr, y = P.y + 4 + Math.sin(a) * rr * 0.7 + Math.sin(G.t * 3 + i) * 1.5;
+      c.beginPath(); c.arc(x, y, 5 + (i % 2) * 2, 0, TAU); c.fillStyle = '#5BD62A'; c.fill();
+      c.beginPath(); c.ellipse(x, y + 6, 1.6, 4, 0, 0, TAU); c.fill();
+    }
+    c.restore();
+  }
+  // Before a hazard comes: a warning where it will appear.
   function drawRockWarn(c) {
     for (const wn of G.rockWarn) {
-      const k = 1 - wn.t / wn.max, w = 60, blink = Math.floor(wn.t * 8) % 2 ? 0.35 : 1;
+      const k = 1 - wn.t / wn.max, blink = Math.floor(wn.t * 8) % 2 ? 0.35 : 1;
+      if (wn.kind === 'fence') {
+        // a red line across the screen, with the gap shown in green
+        const g0 = wn.x - wn.gw / 2, g1 = wn.x + wn.gw / 2;
+        c.fillStyle = `rgba(255,40,80,${(0.35 + 0.3 * k) * blink})`; c.fillRect(0, 2, g0, 6); c.fillRect(g1, 2, VW - g1, 6);
+        c.fillStyle = `rgba(120,255,150,${0.25 + 0.2 * k})`; c.fillRect(g0, 0, wn.gw, VH);
+        c.strokeStyle = `rgba(120,255,150,${0.8 * blink})`; c.lineWidth = 2; c.setLineDash([8, 8]);
+        c.beginPath(); c.moveTo(g0, 0); c.lineTo(g0, VH); c.moveTo(g1, 0); c.lineTo(g1, VH); c.stroke(); c.setLineDash([]);
+        continue;
+      }
+      if (wn.kind === 'saw' || wn.kind === 'chaser') {
+        // a warning sign at the edge where it comes in
+        const x = wn.kind === 'saw' ? (wn.side < 0 ? 26 : VW - 26) : wn.x;
+        if (blink === 1) {
+          c.save(); c.translate(x, 0);
+          c.beginPath(); c.arc(0, 22, 18 + k * 4, 0, TAU); c.fillStyle = wn.kind === 'saw' ? 'rgba(120,220,255,.25)' : 'rgba(200,60,255,.3)'; c.fill();
+          c.beginPath(); c.moveTo(0, 6); c.lineTo(15, 32); c.lineTo(-15, 32); c.closePath();
+          c.fillStyle = '#FFD23F'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+          c.font = `19px ${FONT}`; c.textAlign = 'center'; c.fillStyle = INK; c.fillText('!', 0, 30);
+          c.restore();
+        }
+        if (wn.kind === 'saw') {
+          // the path it will bounce along
+          c.strokeStyle = `rgba(150,230,255,${0.45 * blink})`; c.lineWidth = 2; c.setLineDash([6, 8]);
+          c.beginPath(); c.moveTo(x, 30); c.lineTo(x - wn.side * 180, 30 + 225); c.stroke(); c.setLineDash([]);
+        }
+        continue;
+      }
+      // mines and slime: their lane down the screen flashes, with arrows running down it
+      const w = 60, goo = wn.kind === 'goo', col = goo ? '90,230,60' : '255,40,60', col2 = goo ? '150,255,110' : '255,80,90';
       c.save(); c.translate(wn.x, 0);
-      c.fillStyle = `rgba(255,40,60,${(0.1 + 0.12 * k) * blink})`; c.fillRect(-w / 2, 0, w, VH);
-      c.strokeStyle = `rgba(255,80,90,${0.7 * blink})`; c.lineWidth = 2; c.setLineDash([10, 8]);
+      c.fillStyle = `rgba(${col},${(0.1 + 0.12 * k) * blink})`; c.fillRect(-w / 2, 0, w, VH);
+      c.strokeStyle = `rgba(${col2},${0.7 * blink})`; c.lineWidth = 2; c.setLineDash([10, 8]);
       c.beginPath(); c.moveTo(-w / 2, 0); c.lineTo(-w / 2, VH); c.moveTo(w / 2, 0); c.lineTo(w / 2, VH); c.stroke(); c.setLineDash([]);
-      c.strokeStyle = `rgba(255,120,120,${0.6 * blink})`; c.lineWidth = 3; c.lineCap = 'round';
+      c.strokeStyle = `rgba(${col2},${0.6 * blink})`; c.lineWidth = 3; c.lineCap = 'round';
       for (let y = ((G.t * 220) % 70) - 70; y < VH; y += 70) { c.beginPath(); c.moveTo(-9, y); c.lineTo(0, y + 9); c.lineTo(9, y); c.stroke(); }
       if (blink === 1) {
         c.beginPath(); c.moveTo(0, 6); c.lineTo(15, 32); c.lineTo(-15, 32); c.closePath();
@@ -1310,6 +1489,7 @@ window.DinoHydra = (core) => {
     c.fillStyle = 'rgba(0,0,0,.3)';
     c.beginPath(); c.ellipse(P.x + 18, P.y + 52, 18, 6, 0, 0, TAU); c.fill();
     drawHydra(c, P.x, P.y, P.heads, G.t, { open: P.open, roar: G.roarFx > 0, spin: P.dead ? P.dead * 5 : 0 });
+    if (P.goo > 0) drawGooOn(c, P);
     c.globalAlpha = 1;
     if (G.shieldT > 0) {
       const k = Math.min(1, G.shieldT) * (0.7 + 0.3 * Math.sin(G.t * 10));
@@ -1527,7 +1707,7 @@ window.DinoHydra = (core) => {
         c.strokeStyle = 'rgba(220,150,255,.75)'; c.lineWidth = 2;
         for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(s.x, s.y, r * (1.05 + i * 0.22), s.spin + i * 2, s.spin + i * 2 + 2.2); c.stroke(); }
       } else if (s.id === 'leaf') {
-        c.beginPath(); c.arc(s.x, s.y, 13, 0, TAU); c.fillStyle = 'rgba(190,255,90,.16)'; c.fill();
+        c.beginPath(); c.arc(s.x, s.y, 18, 0, TAU); c.fillStyle = 'rgba(190,255,90,.2)'; c.fill();
       }
     }
     for (const g of G.gusts) {
@@ -1552,7 +1732,7 @@ window.DinoHydra = (core) => {
         path(c, [[-2, -4], [3, -2], [1, 1]]); c.fillStyle = '#D8A866'; c.fill();
         c.restore();
       } else if (s.id === 'leaf') {
-        c.save(); c.translate(s.x, s.y); c.rotate(s.t * 16 * s.side);
+        c.save(); c.translate(s.x, s.y); c.rotate(s.t * 16 * s.side); if (s.r > 10) c.scale(1.4, 1.4);
         c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(8, -2, 0, 11); c.quadraticCurveTo(-8, -2, 0, -11);
         c.fillStyle = '#A8E04A'; c.fill(); c.lineWidth = 1.6; c.stroke();
         c.beginPath(); c.moveTo(0, -9); c.lineTo(0, 9); c.strokeStyle = '#3E6A12'; c.lineWidth = 1.2; c.stroke(); c.strokeStyle = INK;
@@ -2582,7 +2762,7 @@ window.DinoHydra = (core) => {
   // The title is the monster's lair: it hovers over a rune circle and really fires with the heads you picked.
   // Tap a head card to put it in or take it out (up to 3); tap a slot under the monster to take that head out.
   const lair = { t: 0, last: 0, shots: [], gusts: [], fx: [], clouds: [], meteors: [], bits: [], cool: {}, grow: {}, pop: {}, beam: null, meteorT: 0, roarFx: 0, P: { x: 0, y: 0 } };
-  const isOpen = (id) => id === 'fire' || rec().unlocked.includes(id);
+  const isOpen = (id) => id === 'fire' || test.on || rec().unlocked.includes(id);
   function growHead(id) {
     lair.grow[id] = 0; lair.pop[id] = true; lair.cool[id] = 0.5;
     sfx.tone(150, 0.32, 'sawtooth', 0.05, 0, 60); sfx.tone(520, 0.14, 'triangle', 0.05, 0.08, 900);
@@ -2602,7 +2782,11 @@ window.DinoHydra = (core) => {
     else if (res === 'off') dropHead(id);
     else { growHead(id); if (res !== 'on') { dropHead(res); note = `${HEADS[id].name} נכנס, ${HEADS[res].name} יצא (עד ${MAX_HEADS} ראשים)`; } }
     buildTitle();
-    if (note) $('#charPerk').innerHTML = note;
+    if (note) titleNote(note);
+  }
+  function titleNote(text) {
+    const el = $('#slotHint');
+    el.textContent = text; el.classList.remove('note'); void el.offsetWidth; el.classList.add('note');
   }
   const pips = (lv) => `<span class="pips">${[1, 2, 3, 4].map((k) => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
   function buildTitle() {
@@ -2616,7 +2800,7 @@ window.DinoHydra = (core) => {
       b.setAttribute('aria-label', open ? H.name : `נעול, נפתח אחרי עולם ${i}`);
       b.setAttribute('aria-pressed', act);
       b.innerHTML = `<img src="${headURL(id)}" alt="">`
-        + (!open ? `<span class="lock">🔒<small>${i}</small></span>` : act ? '<span class="mark on">✓</span>' : '<span class="mark add">+</span>')
+        + (!open ? `<span class="lock">🔒 ${i}</span>` : act ? '<span class="mark on">✓</span>' : '<span class="mark add">+</span>')
         + (open ? pips(heroLevel(id)) : '');
       b.addEventListener('click', () => pickHead(id));
       box.appendChild(b);
@@ -2642,18 +2826,38 @@ window.DinoHydra = (core) => {
       } else {
         b.innerHTML = '<span>+</span>';
         b.setAttribute('aria-label', 'מקום פנוי לראש');
-        b.addEventListener('click', () => { sfx.init(); sfx.tap(); $('#charPerk').innerHTML = 'בוחרים ראש מהרשימה למטה'; });
+        b.addEventListener('click', () => { sfx.init(); sfx.tap(); titleNote('בוחרים ראש מהרשימה למטה'); });
       }
       slots.appendChild(b);
     }
     $('#headCount').innerHTML = `ראשים בקרב <b>${on.length}/${MAX_HEADS}</b>`;
+    $('#slotHint').classList.remove('note');
     $('#slotHint').textContent = on.length < 2 ? '' : lair.sel != null ? 'עכשיו נוגעים בראש אחר כדי להחליף מקום' : 'נוגעים בראש ואז בעוד אחד כדי להחליף מקומות';
     const H = HEADS[shownHead], open = isOpen(shownHead), act = on.includes(shownHead);
     const perk = $('#charPerk');
     perk.style.setProperty('--hc', H.c);
-    perk.innerHTML = !open ? `🔒 ${H.name} גדל אחרי עולם ${HEAD_ORDER.indexOf(shownHead)}`
-      : `<b class="hn">${H.name}</b> ${H.lv[heroLevel(shownHead) - 1]} ${pips(heroLevel(shownHead))} <b class="${act ? 'is-on' : 'is-off'}">${act ? 'בקרב' : 'בחוץ'}</b>`;
+    const lv = heroLevel(shownHead);
+    const lvCtl = test.on && open ? `<span class="test-lv"><button data-d="-1" aria-label="רמה למטה">−</button>רמה ${lv}<button data-d="1" aria-label="רמה למעלה">+</button></span>` : pips(lv);
+    perk.innerHTML = !open ? `<span class="p1">🔒 <b class="hn">${H.name}</b></span><span class="p2">גדל אחרי שמנצחים את הדרקון של עולם ${HEAD_ORDER.indexOf(shownHead)}</span>`
+      : `<span class="p1"><b class="hn">${H.name}</b> ${lvCtl} <b class="${act ? 'is-on' : 'is-off'}">${act ? 'בקרב' : 'בחוץ'}</b></span><span class="p2">${H.perk} · ${H.lv[lv - 1]}</span>`;
+    perk.querySelectorAll('.test-lv button').forEach((btn) => btn.addEventListener('click', () => {
+      sfx.init(); sfx.tap();
+      test.lv[shownHead] = clamp(lv + +btn.dataset.d, 1, MAX_SHOP_LV); saveTest(); buildTitle();
+    }));
+    $('#title').classList.toggle('testing', test.on);
   }
+  // Tap the title 5 times quickly: test mode on or off.
+  let logoTaps = [];
+  $('#titleLogo').addEventListener('click', () => {
+    const now = performance.now();
+    logoTaps = logoTaps.filter((t) => now - t < 2000); logoTaps.push(now);
+    if (logoTaps.length < 5) return;
+    logoTaps = [];
+    test.on = !test.on; saveTest();
+    sfx.init(); sfx.tone(test.on ? 660 : 330, 0.12, 'square', 0.04); sfx.tone(test.on ? 990 : 220, 0.14, 'square', 0.04, 0.1);
+    buildTitle();
+    titleNote(test.on ? '🧪 מצב בדיקה: כל הראשים וכל העולמות פתוחים' : 'מצב בדיקה כבוי');
+  });
 
   // Rearranging the heads: tap one slot then another, or drag one slot onto another.
   function slotDown(e, k) {
@@ -2906,7 +3110,7 @@ window.DinoHydra = (core) => {
   function onPause() { held.left = held.right = held.up = held.down = false; sw.id = null; }
 
   return {
-    game: { heads: HEADS, worlds: WORLDS, chals: CHALS, goal: goalText, start, bosses: BOSSES, map: MAP, prize, buildTitle, paintHero },
+    game: { heads: HEADS, worlds: WORLDS, chals: CHALS, goal: goalText, start, bosses: BOSSES, map: MAP, prize, buildTitle, paintHero, testOn: () => test.on },
     heads: { activeHeads, toggleHead, swapHead, MAX_HEADS, headURL, HEADS },
     shop: { HEADS, HEAD_ORDER, LEVEL_PRICE, MAX_SHOP_LV, SPECIALS, SPECIAL_ORDER, headURL, specialURL, heroLevel },
     update: (dt) => { G = core.G(); update(dt); },

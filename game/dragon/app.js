@@ -196,8 +196,8 @@
   }
 
   // ---------- Worlds: a list of world portals, and each world's own screen with its levels ----------
-  const worldOpen = (w) => w === 0 || (rec().stars[`${w}-5`] || 0) > 0;
-  const levelOpen = (w, l) => (l === 0 ? worldOpen(w) : (rec().stars[`${w + 1}-${l}`] || 0) > 0);
+  const worldOpen = (w) => w === 0 || game.testOn() || (rec().stars[`${w}-5`] || 0) > 0;
+  const levelOpen = (w, l) => (l === 0 ? worldOpen(w) : game.testOn() || (rec().stars[`${w + 1}-${l}`] || 0) > 0);
   const starsIn = (w) => game.worlds[w].levels.reduce((n, _, l) => n + (rec().stars[`${w + 1}-${l + 1}`] || 0), 0);
   function currentMapWorld() {
     let w = rec().mapWorld;
