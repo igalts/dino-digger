@@ -267,6 +267,7 @@ window.DinoHydra = (core) => {
   const MAP = { banner: (w) => `assets/hworld-${w + 1}.svg`, boss: bossURL };
   // The prize of a world is a new head.
   const prize = (id) => ({ src: headURL(id), title: `${HEADS[id].name} גדל!`, line: HEADS[id].perk });
+  const spOwned = (id) => id === 'roar' || test.on || (rec().specials || []).includes(id);
   const headsList = () => HEAD_ORDER.filter((h) => h === 'fire' || test.on || rec().unlocked.includes(h));
   // The heads you take along: the ones you've grown and switched on (at least one).
   const MAX_HEADS = 3;
@@ -366,7 +367,7 @@ window.DinoHydra = (core) => {
     const help = (r.streak[key] || 0) >= 3 ? 0.85 : 1; // a little quiet help after 3 losses in a row
     const boss = !!cfg.bossFight;
     const heads = activeHeads();
-    const special = SPECIALS[r.special] && (r.special === 'roar' || (r.specials || []).includes(r.special)) ? r.special : 'roar';
+    const special = SPECIALS[r.special] && spOwned(r.special) ? r.special : 'roar';
     G = {
       mode: 'hydra', w, l, cfg, key, world, help, bossFight: boss, bossInfo: BOSSES[w],
       ch: { src: heroURL(heads) },
@@ -1263,8 +1264,8 @@ window.DinoHydra = (core) => {
     if (sp === 'roar') {
       G.roarFx = 0.9; G.shake = 0.5; G.flash = 0.3;
       for (const b of G.bullets) { b.dead = true; puff(b.x, b.y); }
-      for (const e of G.enemies) if (e.t >= 0 && e.y > -20) hurt(e, 12 * hpK());
-      if (bossHittable()) hurtBoss(G.boss.max * 0.07);
+      for (const e of G.enemies) if (e.t >= 0 && e.y > -20) hurt(e, 5 * hpK());
+      if (bossHittable()) hurtBoss(G.boss.max * 0.035);
       sfx.tone(110, 0.7, 'sawtooth', 0.09, 0, 55); sfx.tone(220, 0.5, 'square', 0.04, 0.05, 90);
     } else if (sp === 'shield') {
       G.shieldT = 6;
@@ -2290,19 +2291,23 @@ window.DinoHydra = (core) => {
       }
     }
     c.save(); c.translate(tx, ty); c.beginPath(); c.moveTo(0, 6); c.quadraticCurveTo(14, -16, 0, -40); c.quadraticCurveTo(-14, -16, 0, 6); fs(c, '#C8F06A', 3); c.restore();
-    // wings: three giant razor leaves each, fanned out
+    // wings: one huge broad leaf on each side, with a smaller one tucked under it
     for (const sd of [-1, 1]) {
       c.save(); c.scale(sd, 1);
-      for (let i = 0; i < 3; i++) {
-        const a = -1.05 + i * 0.5 - f * 0.14, L = 140 - i * 18;
+      for (const [a0, L, w, col] of [[-0.15, 92, 0.3, '#5A9E22'], [-0.72, 140, 0.4, '#6AB22A']]) {
+        const a = a0 - f * 0.14;
         c.save(); c.translate(24, -22); c.rotate(a);
-        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(L * 0.5, -L * 0.24, L, 0); c.quadraticCurveTo(L * 0.5, L * 0.24, 0, 0);
-        fs(c, ['#6AB22A', '#7BC23A', '#5A9E22'][i], 3);
-        // the vein and the saw-tooth cutting edge
-        c.beginPath(); c.moveTo(4, 0); c.lineTo(L - 6, 0);
-        for (let k = 1; k < 6; k++) { const x = L * k / 6; c.moveTo(x, 0); c.lineTo(x + 10, -L * 0.1 * Math.sin(Math.PI * k / 6)); c.moveTo(x, 0); c.lineTo(x + 10, L * 0.1 * Math.sin(Math.PI * k / 6)); }
+        // a stem, then a wide rounded leaf with a pointed tip
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(L * 0.12, 0); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); c.strokeStyle = '#3E6A12'; c.lineWidth = 3; c.stroke();
+        c.beginPath(); c.moveTo(L * 0.1, 0);
+        c.bezierCurveTo(L * 0.2, -L * w, L * 0.75, -L * w, L, 0);
+        c.bezierCurveTo(L * 0.75, L * w, L * 0.2, L * w, L * 0.1, 0);
+        fs(c, col, 3);
+        // the middle vein and side veins
+        c.beginPath(); c.moveTo(L * 0.1, 0); c.lineTo(L * 0.95, 0);
+        for (let k = 1; k < 5; k++) { const x = L * (0.15 + k * 0.16), h = L * w * 0.55 * Math.sin(Math.PI * (k / 5)); c.moveTo(x, 0); c.quadraticCurveTo(x + L * 0.08, -h * 0.4, x + L * 0.14, -h); c.moveTo(x, 0); c.quadraticCurveTo(x + L * 0.08, h * 0.4, x + L * 0.14, h); }
         c.strokeStyle = '#2E5A1A'; c.lineWidth = 2; c.stroke();
-        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(L * 0.5, -L * 0.24, L, 0); c.strokeStyle = '#E8FFB0'; c.lineWidth = 1.6; c.stroke();
+        c.beginPath(); c.moveTo(L * 0.1, 0); c.bezierCurveTo(L * 0.2, -L * w, L * 0.75, -L * w, L, 0); c.strokeStyle = '#E8FFB0'; c.lineWidth = 1.6; c.stroke();
         c.restore();
       }
       c.restore();
@@ -2807,7 +2812,7 @@ window.DinoHydra = (core) => {
   }
 
   // ---------- Title screen: the heads ----------
-  let shownHead = 'fire';
+  let shownHead = 'fire', pickTab = 'heads', shownSp = null;
   // The title is the monster's lair: it hovers over a rune circle and really fires with the heads you picked.
   // Tap a head card to put it in or take it out (up to 3); tap a slot under the monster to take that head out.
   const lair = { t: 0, last: 0, shots: [], gusts: [], fx: [], clouds: [], meteors: [], bits: [], cool: {}, grow: {}, pop: {}, beam: null, meteorT: 0, roarFx: 0, P: { x: 0, y: 0 } };
@@ -2875,15 +2880,53 @@ window.DinoHydra = (core) => {
       } else {
         b.innerHTML = '<span>+</span>';
         b.setAttribute('aria-label', 'מקום פנוי לראש');
-        b.addEventListener('click', () => { sfx.init(); sfx.tap(); titleNote('בוחרים ראש מהרשימה למטה'); });
+        b.addEventListener('click', () => { sfx.init(); sfx.tap(); pickTab = 'heads'; buildTitle(); titleNote('בוחרים ראש מהרשימה למטה'); });
       }
       slots.appendChild(b);
     }
-    $('#headCount').innerHTML = `ראשים בקרב <b>${on.length}/${MAX_HEADS}</b>`;
+    $('#headCount').innerHTML = `ראשים <b>${on.length}/${MAX_HEADS}</b>`;
     $('#slotHint').classList.remove('note');
-    $('#slotHint').textContent = on.length < 2 ? '' : lair.sel != null ? 'עכשיו נוגעים בראש אחר כדי להחליף מקום' : 'נוגעים בראש ואז בעוד אחד כדי להחליף מקומות';
-    const H = HEADS[shownHead], open = isOpen(shownHead), act = on.includes(shownHead);
+    $('#slotHint').textContent = lair.sel != null ? 'עכשיו נוגעים בראש אחר כדי להחליף מקום' : '';
+    // the special power: its slot on the monster and its cards
+    const r = rec(), eq = SPECIALS[r.special] && spOwned(r.special) ? r.special : 'roar';
+    const spSlot = $('#spSlot');
+    spSlot.innerHTML = `<img src="${specialURL(eq)}" alt="">`;
+    spSlot.setAttribute('aria-label', `כוח מיוחד: ${SPECIALS[eq].name}`);
+    spSlot.onclick = () => { sfx.init(); sfx.tap(); pickTab = 'special'; shownSp = eq; buildTitle(); };
+    const spBox = $('#spChars');
+    spBox.innerHTML = '';
+    for (const id of SPECIAL_ORDER) {
+      const sp = SPECIALS[id], own = spOwned(id), b = document.createElement('button');
+      b.className = `char spc${own ? '' : ' locked'}${id === eq ? ' sel' : own ? ' off' : ''}${id === (shownSp || eq) ? ' shown' : ''}`;
+      b.setAttribute('aria-pressed', id === eq);
+      b.setAttribute('aria-label', own ? sp.name : `${sp.name}, בחנות`);
+      b.innerHTML = `<img src="${specialURL(id)}" alt=""><span class="spn">${sp.name}</span>`
+        + (id === eq ? '<span class="mark on">✓</span>' : own ? '' : `<span class="price">🪙${sp.price}</span>`);
+      b.addEventListener('click', () => {
+        sfx.init(); shownSp = id;
+        if (own && id !== eq) { r.special = id; store.save(); sfx.tone(520, 0.12, 'triangle', 0.05, 0, 780); } else sfx.tap();
+        buildTitle();
+        if (!own) titleNote('את הכוח הזה קונים בחנות');
+      });
+      spBox.appendChild(b);
+    }
+    for (const t of document.querySelectorAll('#title .ptab')) {
+      t.classList.toggle('on', t.dataset.pt === pickTab); t.setAttribute('aria-selected', t.dataset.pt === pickTab);
+      t.onclick = () => { if (pickTab === t.dataset.pt) return; sfx.init(); sfx.tap(); pickTab = t.dataset.pt; buildTitle(); };
+    }
+    // keep the picker the same height on both tabs, so the screen doesn't jump
+    if (!$('#chars').hidden && $('#chars').offsetHeight) spBox.style.setProperty('--pick-h', `${$('#chars').offsetHeight}px`);
+    $('#chars').hidden = pickTab !== 'heads'; spBox.hidden = pickTab !== 'special';
+    $('.load-sp').classList.toggle('on', pickTab === 'special');
     const perk = $('#charPerk');
+    $('#title').classList.toggle('testing', test.on);
+    if (pickTab === 'special') {
+      const id = shownSp || eq, sp = SPECIALS[id], own = spOwned(id);
+      perk.style.setProperty('--hc', '#F2B84B');
+      perk.innerHTML = `<span class="p1"><b class="hn">${sp.name}</b> <b class="${id === eq ? 'is-on' : 'is-off'}">${id === eq ? 'נבחר' : own ? 'נוגעים כדי לבחור' : `בחנות · 🪙${sp.price}`}</b></span><span class="p2">${sp.desc}</span>`;
+      return;
+    }
+    const H = HEADS[shownHead], open = isOpen(shownHead), act = on.includes(shownHead);
     perk.style.setProperty('--hc', H.c);
     const lv = heroLevel(shownHead);
     const lvCtl = test.on && open ? `<span class="test-lv"><button data-d="-1" aria-label="רמה למטה">−</button>רמה ${lv}<button data-d="1" aria-label="רמה למעלה">+</button></span>` : pips(lv);
@@ -2893,7 +2936,6 @@ window.DinoHydra = (core) => {
       sfx.init(); sfx.tap();
       test.lv[shownHead] = clamp(lv + +btn.dataset.d, 1, MAX_SHOP_LV); saveTest(); buildTitle();
     }));
-    $('#title').classList.toggle('testing', test.on);
   }
   // Tap the title 5 times quickly: test mode on or off.
   let logoTaps = [];

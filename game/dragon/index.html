@@ -20,15 +20,28 @@
     <div id="titleLogo" class="logo">מפלצת <span>הראשים!</span></div>
     <div class="lair">
       <canvas id="titleHero" class="hero" aria-hidden="true"></canvas>
-      <div class="lair-bar"><div id="headCount" class="head-count"></div><div id="slots" class="slots"></div><div id="slotHint" class="slot-hint"></div></div>
+      <div class="lair-bar">
+        <div class="load">
+          <div class="load-part"><div id="headCount" class="load-lbl"></div><div id="slots" class="slots"></div></div>
+          <div class="load-part load-sp"><div class="load-lbl">כוח מיוחד</div><button id="spSlot" class="slot sp-slot"></button></div>
+        </div>
+        <div id="slotHint" class="slot-hint"></div>
+      </div>
     </div>
-    <div class="chars-box">
+    <div class="picker">
+      <div class="pick-tabs" role="tablist">
+        <button class="ptab" data-pt="heads" role="tab">ראשים</button>
+        <button class="ptab" data-pt="special" role="tab">כוח מיוחד</button>
+      </div>
       <div id="chars" class="chars"></div>
+      <div id="spChars" class="chars sp-chars" hidden></div>
       <div id="charPerk" class="perk"></div>
     </div>
-    <button id="playBtn" class="btn big">שחק!</button>
+    <div class="title-actions">
+      <button id="playBtn" class="btn big">שחק!</button>
+      <button id="shopBtn" class="btn alt shop-btn" aria-label="החנות"><span class="shop-lbl">חנות</span><span id="titleCoins" class="coin-pill"></span></button>
+    </div>
     <button id="backToLevel" class="back-level" hidden></button>
-    <button id="shopBtn" class="btn alt shop-btn">החנות <span id="titleCoins" class="coin-pill"></span></button>
   </div>
   <button id="muteBtn" class="icon-btn corner" aria-label="צליל">🔊</button>
   <button id="settingsBtn" class="icon-btn corner end" aria-label="הגדרות">⚙️</button>

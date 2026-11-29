@@ -340,30 +340,56 @@ def bg_earth():
 
 # ---------------------------------------------------------------- 7. blade forest
 def bg_leaf():
+    # a forest seen from above: round bushy tree crowns, broad fallen leaves, mushrooms and flowers
     rnd = random.Random(701)
     floor = "".join(f'<ellipse cx="{rnd.uniform(0, 360):.0f}" cy="{rnd.uniform(0, BH):.0f}" rx="{rnd.uniform(20, 50):.0f}" ry="{rnd.uniform(10, 22):.0f}" '
                     f'fill="#1E3412" opacity=".7"/>' for _ in range(24))
     items = []
     for x, y, r in scatter(702, 9, (34, 54), margin=10):
-        rr = random.Random(int(x * 3 + y))
-        cols = rr.choice([("#1E4A14", "#2E6A1E"), ("#24501A", "#3A7A26"), ("#183E10", "#2A5E1A")])
+        cols = random.Random(int(x * 3 + y)).choice([("#24501A", "#3A7A26", "#5A9E34"), ("#1E4A14", "#2E6A1E", "#4A8A2E"), ("#2A5A1C", "#467E2A", "#6AA63A")])
         def d(o, x=x, y=y, r=r, cols=cols, rr=random.Random(int(x + y * 7))):
             out = f'<circle cx="{x + r * .25:.0f}" cy="{y + o + r * .3:.0f}" r="{r:.0f}" fill="#060C04" opacity=".55"/>'
-            out += f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r:.0f}" fill="{cols[0]}" stroke="#060C04" stroke-width="2.5"/>'
-            for k in range(7):
-                a = k / 7 * math.tau + rr.uniform(-.2, .2)
-                L = r * rr.uniform(.6, .95)
-                ex, ey = x + math.cos(a) * L, y + o + math.sin(a) * L
-                nx, ny = -math.sin(a) * L * .22, math.cos(a) * L * .22
-                mx, my = x + math.cos(a) * L * .5, y + o + math.sin(a) * L * .5
-                out += (f'<path d="M{x:.0f} {y + o:.0f} Q{mx + nx:.0f} {my + ny:.0f} {ex:.0f} {ey:.0f} Q{mx - nx:.0f} {my - ny:.0f} {x:.0f} {y + o:.0f} Z" '
-                        f'fill="{cols[1]}" stroke="#0A1606" stroke-width="1.2"/>')
-            return out + f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * .16:.0f}" fill="#4A3A1E"/>'
+            # the crown: a ring of round puffs around a big middle one
+            puffs = [(x + math.cos(k / 6 * math.tau + .4) * r * .55, y + o + math.sin(k / 6 * math.tau + .4) * r * .55, r * rr.uniform(.48, .58)) for k in range(6)]
+            for px, py, pr in puffs:
+                out += f'<circle cx="{px:.0f}" cy="{py:.0f}" r="{pr:.0f}" fill="{cols[0]}" stroke="#060C04" stroke-width="2.5"/>'
+            for px, py, pr in puffs:
+                out += f'<circle cx="{px:.0f}" cy="{py:.0f}" r="{pr - 2:.0f}" fill="{cols[0]}"/>'
+            out += f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * .6:.0f}" fill="{cols[1]}"/>'
+            for px, py, pr in puffs[:3]:
+                out += f'<circle cx="{px - pr * .25:.0f}" cy="{py - pr * .3:.0f}" r="{pr * .45:.0f}" fill="{cols[2]}" opacity=".7"/>'
+            return out + f'<circle cx="{x - r * .18:.0f}" cy="{y + o - r * .2:.0f}" r="{r * .28:.0f}" fill="{cols[2]}" opacity=".8"/>'
         items.append((y, r * 1.3, d))
-    for x, y, r in scatter(703, 16, (3, 5)):
+    # broad fallen leaves: one oval each, with a middle vein and side veins
+    for x, y, r in scatter(704, 10, (9, 14), margin=6):
+        rr = random.Random(int(x * 5 + y))
+        rot, col = rr.uniform(0, 360), rr.choice(["#6AA63A", "#8AB83A", "#C8A23A", "#D07A2A"])
+        def d(o, x=x, y=y, r=r, rot=rot, col=col):
+            yy = y + o
+            veins = "".join(f'M{x:.0f} {yy - r * k:.0f} l{r * .45:.0f} {-r * .3:.0f} M{x:.0f} {yy - r * k:.0f} l{-r * .45:.0f} {-r * .3:.0f} ' for k in (-.4, 0, .4))
+            return (f'<g transform="rotate({rot:.0f} {x:.0f} {yy:.0f})">'
+                    f'<path d="M{x:.0f} {yy + r * 1.2:.0f} C{x + r * .95:.0f} {yy + r * .5:.0f} {x + r * .8:.0f} {yy - r * .9:.0f} {x:.0f} {yy - r * 1.2:.0f} '
+                    f'C{x - r * .8:.0f} {yy - r * .9:.0f} {x - r * .95:.0f} {yy + r * .5:.0f} {x:.0f} {yy + r * 1.2:.0f} Z" fill="{col}" stroke="#0A1606" stroke-width="1.5"/>'
+                    f'<path d="M{x:.0f} {yy + r * 1.5:.0f} L{x:.0f} {yy - r * .9:.0f} {veins}" fill="none" stroke="#2A3A10" stroke-width="1.2" opacity=".8"/></g>')
+        items.append((y, r * 1.6, d))
+    # mushrooms
+    for x, y, r in scatter(705, 7, (6, 9), margin=6):
         def d(o, x=x, y=y, r=r):
-            return (f'<circle cx="{x:.0f}" cy="{y + o:.0f}" r="{r * 3:.0f}" fill="#E8FF9A" opacity=".1"/>'
-                    f'<path d="M{x:.0f} {y + o - r * 1.6:.0f} Q{x + r:.0f} {y + o:.0f} {x:.0f} {y + o + r * 1.6:.0f} Q{x - r:.0f} {y + o:.0f} {x:.0f} {y + o - r * 1.6:.0f} Z" fill="#C8F06A"/>')
+            yy = y + o
+            return (f'<ellipse cx="{x + 3:.0f}" cy="{yy + 3:.0f}" rx="{r * 1.1:.0f}" ry="{r:.0f}" fill="#060C04" opacity=".5"/>'
+                    f'<circle cx="{x:.0f}" cy="{yy:.0f}" r="{r:.0f}" fill="#D8503A" stroke="#1A0A06" stroke-width="1.8"/>'
+                    f'<circle cx="{x - r * .4:.0f}" cy="{yy - r * .3:.0f}" r="{r * .22:.0f}" fill="#FFF1E0"/>'
+                    f'<circle cx="{x + r * .35:.0f}" cy="{yy + r * .2:.0f}" r="{r * .18:.0f}" fill="#FFF1E0"/>'
+                    f'<circle cx="{x + r * .1:.0f}" cy="{yy - r * .55:.0f}" r="{r * .14:.0f}" fill="#FFF1E0"/>')
+        items.append((y, r * 1.4, d))
+    # little flowers and fireflies
+    for x, y, r in scatter(703, 16, (3, 5)):
+        col = random.Random(int(x + y)).choice(["#FFE95C", "#FF9AC8", "#FFFFFF"])
+        def d(o, x=x, y=y, r=r, col=col):
+            yy = y + o
+            petals = "".join(f'<circle cx="{x + math.cos(k / 5 * math.tau) * r:.1f}" cy="{yy + math.sin(k / 5 * math.tau) * r:.1f}" r="{r * .7:.1f}" fill="{col}"/>' for k in range(5))
+            return (f'<circle cx="{x:.0f}" cy="{yy:.0f}" r="{r * 3:.0f}" fill="#E8FF9A" opacity=".08"/>' + petals
+                    + f'<circle cx="{x:.0f}" cy="{yy:.0f}" r="{r * .55:.1f}" fill="#E8A020"/>')
         items.append((y, r * 3, d))
     return svg(BW, BH, f'<rect width="{BW}" height="{BH}" fill="#14240E"/>' + floor + wrapped(items))
 
@@ -464,12 +490,17 @@ def ban_leaf():
     for x, w in ((30, 22), (120, 16), (230, 24), (320, 18)):
         trunks += f'<rect x="{x - w / 2}" y="20" width="{w}" height="180" fill="#2A1E12" stroke="#0A0614" stroke-width="2"/>'
     crowns = ""
+    # round, bushy crowns made of overlapping puffs
     for x, y, r in ((30, 30, 60), (120, 10, 50), (230, 30, 64), (320, 14, 54), (180, -10, 60)):
-        for k in range(9):
-            a = k / 9 * math.tau
-            ex, ey = x + math.cos(a) * r, y + math.sin(a) * r * .6
-            crowns += (f'<path d="M{x} {y} Q{x + math.cos(a + .3) * r * .6:.0f} {y + math.sin(a + .3) * r * .4:.0f} {ex:.0f} {ey:.0f} '
-                       f'Q{x + math.cos(a - .3) * r * .6:.0f} {y + math.sin(a - .3) * r * .4:.0f} {x} {y} Z" fill="{rnd.choice(["#3A7A26", "#2E6A1E", "#4A8A2E"])}" stroke="#0A1606" stroke-width="1.5"/>')
+        for k in range(8):
+            a = k / 8 * math.tau
+            px, py = x + math.cos(a) * r * .6, y + math.sin(a) * r * .4
+            crowns += f'<circle cx="{px:.0f}" cy="{py:.0f}" r="{r * .45:.0f}" fill="{rnd.choice(["#3A7A26", "#2E6A1E", "#4A8A2E"])}" stroke="#0A1606" stroke-width="1.5"/>'
+        crowns += f'<ellipse cx="{x}" cy="{y}" rx="{r * .75:.0f}" ry="{r * .5:.0f}" fill="#3A7A26"/>'
+        crowns += f'<ellipse cx="{x - r * .2:.0f}" cy="{y - r * .15:.0f}" rx="{r * .35:.0f}" ry="{r * .22:.0f}" fill="#5A9E34" opacity=".8"/>'
+        for k in range(3):
+            fx, fy = x + rnd.uniform(-r * .6, r * .6), y + rnd.uniform(-r * .2, r * .35)
+            crowns += f'<circle cx="{fx:.0f}" cy="{fy:.0f}" r="3.5" fill="{rnd.choice(["#FFE95C", "#FF9AC8"])}" stroke="#0A1606" stroke-width="1"/>'
     falling = "".join(f'<path d="M{x:.0f} {y:.0f} q4 6 0 12 q-4 -6 0 -12 Z" fill="#C8F06A" transform="rotate({rnd.uniform(0, 180):.0f} {x:.0f} {y + 6:.0f})"/>'
                       for x, y in ((rnd.uniform(0, 360), rnd.uniform(60, 180)) for _ in range(18)))
     ground = '<path d="M0 200 L0 180 Q90 170 180 182 T360 176 L360 200 Z" fill="#14240E"/>'
