@@ -652,3 +652,14 @@ img { -webkit-user-drag: none; }
 @media (max-height: 620px) { .perk { min-height: 40px; } .perk .p2 { font-size: 11.5px; } }
 .slot-hint.note { color: #FFE07A; animation: noteIn .35s ease-out; }
 @keyframes noteIn { from { transform: scale(1.15); opacity: 0; } }
+
+/* ---------- Pick heads from the pause / win / lose screens ---------- */
+.pause-grid.four { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pause-grid.four .ptile { padding-left: 2px; padding-right: 2px; }
+.pause-grid.four .ptile span { font-size: 14px; }
+.ptile .hero-ic { width: 40px; height: 40px; object-fit: contain; }
+.heads-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.heads-btn .hero-ic { width: 32px; height: 32px; object-fit: contain; margin: -6px 0; }
+.back-level { flex: none; align-self: center; margin-top: -2px; padding: 5px 16px; border-radius: 12px; border: 1.5px solid var(--gold);
+  background: rgba(242,184,75,.12); color: var(--gold2); font: 800 14px var(--body); }
+.back-level b { font-family: var(--display); font-weight: 400; direction: ltr; unicode-bidi: isolate; }
