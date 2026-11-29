@@ -32,7 +32,7 @@ window.DinoHydra = (core) => {
               lv: ['כוכב מחפש', 'כוכבים מהירים', 'שני כוכבים', 'מטר כוכבים'] },
     earth:  { name: 'ראש האדמה',  c: '#B07A3E', dark: '#5A3A18', glow: '#FFD08A', perk: 'מטח סלעים מטווח קרוב',
               lv: ['4 סלעים', '5 סלעים', '6 סלעים כבדים', '7 סלעים כבדים'] },
-    leaf:   { name: 'ראש העלים',  c: '#A8E04A', dark: '#3E6A12', glow: '#E8FF9A', perk: 'עלי תער שחוזרים כמו בומרנג',
+    leaf:   { name: 'ראש העלים',  c: '#A8E04A', dark: '#3E6A12', glow: '#E8FF9A', perk: 'עלי תער שמסתובבים סביבך',
               lv: ['שני עלי תער', 'עלים חדים יותר', 'שלושה עלים', 'ארבעה עלים'] },
     magma:  { name: 'ראש המגמה',  c: '#FF8A1A', dark: '#7A2A00', glow: '#FFE07A', perk: 'פצצות לבה שמתפוצצות',
               lv: ['פצצת לבה', 'פיצוץ גדול יותר', 'פצצות חזקות', 'שתי פצצות'] },
@@ -672,6 +672,7 @@ window.DinoHydra = (core) => {
   function shootHeads(dt) {
     const P = G.P, n = P.heads.length;
     G.beam = null; G.lasers = [];
+    if (!P.heads.includes('leaf') && G.leafN) { G.shots = G.shots.filter((s) => !s.orbit); G.leafN = 0; }
     P.heads.forEach((id, k) => {
       const lv = lvOf(id), h = headPos(P, k, n, G.t);
       P.open[id] = Math.max(0, (P.open[id] || 0) - dt * 6);
@@ -681,6 +682,7 @@ window.DinoHydra = (core) => {
         for (const a of angs) laser(h, h.a * 0.25 + a, lv, dt);
         P.open[id] = 0.8; return;
       }
+      if (id === 'leaf') { orbitLeaves(G, P, lv, dt, true); P.open[id] = 0.5; return; }
       P.cool[id] = (P.cool[id] == null ? rand(0, 0.2) : P.cool[id]) - dt;
       if (P.cool[id] > 0) return;
       P.open[id] = 1;
@@ -714,16 +716,6 @@ window.DinoHydra = (core) => {
         const n = 3 + Math.min(lv, 5), sprd = 0.42;
         for (let i = 0; i < n; i++) S(h.x, h.y, h.a * 0.25 + (i / (n - 1) - 0.5) * sprd + rand(-0.03, 0.03), rand(430, 480), { dmg: 1.8 + lv * 0.25, r: 6.5, ttl: 0.68, rot: rand(0, TAU) });
         sfx.tone(110, 0.1, 'square', 0.025, 0, 70);
-      } else if (id === 'leaf') {
-        // razor leaves fly out in a curve and come back, cutting everything on the way
-        P.cool[id] += 0.7;
-        const cnt = lv >= 4 ? 4 : lv >= 3 ? 3 : 2;
-        for (let i = 0; i < cnt; i++) {
-          const side = (G.leafSide = -(G.leafSide || 1));
-          G.shots.push({ id, leaf: true, pierce: true, rehit: 0.2, hit: new Map(), ox: h.x, oy: h.y, x: h.x, y: h.y, a: h.a * 0.4 + (i - (cnt - 1) / 2) * 0.32, side,
-            R: 240 + lv * 20, dur: 1.15, t: 0, dmg: 1.9 + lv * 0.45, r: 13, vx: 0, vy: 0 });
-        }
-        sfx.tone(900, 0.12, 'triangle', 0.02, 0, 500);
       } else if (id === 'magma') {
         // lava bombs that burst where they land (or on the first enemy they touch)
         P.cool[id] += Math.max(0.6, 0.92 - lv * 0.06);
@@ -752,8 +744,26 @@ window.DinoHydra = (core) => {
     }
     G.lasers.push({ x0: h.x, y0: h.y, x1: h.x + dx * L, y1: h.y + dy * L, w: wdt });
   }
+  // Razor leaves spin in a ring close around the monster, cutting whatever comes near.
+  // W is the game or the title lair; the leaves live in W.shots with orbit: true.
+  function orbitLeaves(W, P, lv, dt, real) {
+    const cnt = lv >= 5 ? 5 : lv >= 4 ? 4 : lv >= 3 ? 3 : 2, R = real ? 50 + lv * 4 : 34 + lv * 3;
+    if (W.leafN !== cnt) {
+      W.shots = W.shots.filter((s) => !s.orbit);
+      for (let k = 0; k < cnt; k++) W.shots.push({ id: 'leaf', leaf: true, orbit: true, k, side: 1, x: P.x, y: P.y, t: 0, r: real ? 13 : 9, vx: 0, vy: 0,
+        ...(real ? { pierce: true, rehit: 0.2, hit: new Map(), dmg: 1.9 + lv * 0.45 } : {}) });
+      W.leafN = cnt;
+      if (real) sfx.tone(900, 0.12, 'triangle', 0.02, 0, 500);
+    }
+    W.leafAng = ((W.leafAng || 0) + dt * 3.6) % TAU;
+    for (const s of W.shots) if (s.orbit) {
+      const a = W.leafAng + s.k * TAU / cnt;
+      s.x = P.x + Math.cos(a) * R; s.y = P.y - 8 + Math.sin(a) * R * 0.9;
+    }
+  }
   // A razor leaf's path: out and back in a loop.
   function leafMove(s) {
+    if (s.orbit) return;
     const u = s.t / s.dur, out = Math.sin(Math.PI * u), dx = Math.sin(s.a), dy = -Math.cos(s.a);
     const f = out * s.R, sd = Math.sin(2 * Math.PI * u) * s.R * 0.32 * s.side;
     s.x = s.ox + dx * f - dy * sd; s.y = s.oy + dy * f + dx * sd;
@@ -873,7 +883,7 @@ window.DinoHydra = (core) => {
       if (s.glob) { s.fuse -= dt; s.vx *= Math.pow(0.4, dt); s.vy *= Math.pow(0.4, dt); if (s.fuse <= 0) { popGlob(s); continue; } }
       if (s.bomb) { s.fuse -= dt; s.vx *= Math.pow(0.6, dt); s.vy *= Math.pow(0.6, dt); if (s.fuse <= 0) { blowBomb(s); continue; } }
       if (s.ttl != null && (s.ttl -= dt) <= 0) { s.dead = true; continue; }
-      if (s.y < -40 || s.y > VH + 20 || s.x < -40 || s.x > VW + 40) { s.dead = true; continue; }
+      if (!s.orbit && (s.y < -40 || s.y > VH + 20 || s.x < -40 || s.x > VW + 40)) { s.dead = true; continue; }
       if (s.pierce) { pierceHit(s, dt); continue; }
       const r = s.r || 5;
       const B = G.boss;
@@ -1335,6 +1345,7 @@ window.DinoHydra = (core) => {
       const P = G.P;
       P.dead += dt; P.y += dt * 140 * P.dead; P.ty = P.y;
       G.beam = null; G.lasers = [];
+      if (G.leafN) { G.shots = G.shots.filter((s) => !s.orbit); G.leafN = 0; }
       updateEnemies(dt); updateBullets(dt); updateShots(dt);
       return;
     }
@@ -1376,7 +1387,7 @@ window.DinoHydra = (core) => {
   const CONFETTI = ['#FFD23F', '#FFB020', '#FFFFFF', '#8A6CFF', '#7FD4FF'];
   function win() {
     if (G.state === 'won') return;
-    G.state = 'won'; G.winT = 0; G.beam = null; G.lasers = [];
+    G.state = 'won'; G.winT = 0; G.beam = null; G.lasers = []; G.shots = G.shots.filter((s) => !s.orbit); G.leafN = 0;
     for (const b of G.bullets) puff(b.x, b.y);
     G.bullets = [];
     for (const e of G.enemies) boom(e.x, e.y, e.r * 0.6);
@@ -2939,10 +2950,12 @@ window.DinoHydra = (core) => {
   function lairFire(heads, dt, top) {
     const L = lair, n = heads.length;
     L.beam = null; L.lasers = [];
+    if (!heads.includes('leaf') && L.leafN) { L.shots = L.shots.filter((s) => !s.orbit); L.leafN = 0; }
     heads.forEach((id, k) => {
       if ((L.grow[id] ?? 1) < 1) return;
       const lv = heroLevel(id), h = headPos(L.P, k, n, L.t);
       if (id === 'ice') { L.beam = { x: h.x, y0: h.y, y1: top, w: 3 + lv * 1.2, hit: false }; return; }
+      if (id === 'leaf') { orbitLeaves(L, L.P, lv, dt, false); return; }
       if (id === 'laser') {
         const angs = lv >= 4 ? [0, -0.16, 0.16] : lv >= 3 ? [-0.1, 0.1] : [0];
         for (const a of angs) { const aa = h.a * 0.25 + a; L.lasers.push({ x0: h.x, y0: h.y, x1: h.x + Math.sin(aa) * 300, y1: h.y - Math.cos(aa) * 300, w: 2 + lv * 0.8 }); }
@@ -2976,10 +2989,6 @@ window.DinoHydra = (core) => {
         L.cool[id] += 0.7;
         const n = 3 + lv;
         for (let i = 0; i < n; i++) S(h.x, h.y, h.a * 0.3 + (i / (n - 1) - 0.5) * 0.62, rand(150, 175), { r: 5, ttl: 0.45, rot: rand(0, TAU) });
-      } else if (id === 'leaf') {
-        L.cool[id] += 1.0;
-        const side = (L.leafSide = -(L.leafSide || 1));
-        L.shots.push({ id, leaf: true, ox: h.x, oy: h.y, x: h.x, y: h.y, a: h.a * 0.4, side, R: 80, dur: 1.1, t: 0, r: 9, vx: 0, vy: 0 });
       } else if (id === 'magma') {
         L.cool[id] += 1.0;
         S(h.x, h.y, h.a * 0.3, 150, { bomb: true, fuse: 0.5, blast: 14 + lv * 3, r: 6, rot: 0 });
