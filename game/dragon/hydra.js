@@ -2906,7 +2906,6 @@ window.DinoHydra = (core) => {
         sfx.init(); shownSp = id;
         if (own && id !== eq) { r.special = id; store.save(); sfx.tone(520, 0.12, 'triangle', 0.05, 0, 780); } else sfx.tap();
         buildTitle();
-        if (!own) titleNote('את הכוח הזה קונים בחנות');
       });
       spBox.appendChild(b);
     }
@@ -2923,7 +2922,7 @@ window.DinoHydra = (core) => {
     if (pickTab === 'special') {
       const id = shownSp || eq, sp = SPECIALS[id], own = spOwned(id);
       perk.style.setProperty('--hc', '#F2B84B');
-      perk.innerHTML = `<span class="p1"><b class="hn">${sp.name}</b> <b class="${id === eq ? 'is-on' : 'is-off'}">${id === eq ? 'נבחר' : own ? 'נוגעים כדי לבחור' : `בחנות · 🪙${sp.price}`}</b></span><span class="p2">${sp.desc}</span>`;
+      perk.innerHTML = `<span class="p1"><b class="hn">${sp.name}</b> <b class="${id === eq ? 'is-on' : 'is-off'}">${id === eq ? 'נבחר' : own ? 'נוגעים כדי לבחור' : `קונים בחנות · 🪙${sp.price}`}</b></span><span class="p2">${sp.desc}</span>`;
       return;
     }
     const H = HEADS[shownHead], open = isOpen(shownHead), act = on.includes(shownHead);
